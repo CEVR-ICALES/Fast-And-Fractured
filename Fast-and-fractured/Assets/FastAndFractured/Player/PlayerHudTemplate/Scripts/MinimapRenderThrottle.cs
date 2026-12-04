@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -51,7 +52,20 @@ namespace FastAndFractured
                     minimap.gameObject.AddComponent<MinimapRenderThrottle>();
         }
 
-        private void Awake() => _camera = GetComponent<Camera>();
+        private void Awake()
+        {
+            _camera = GetComponent<Camera>();
+            DisableMotionBlur();
+        }
+
+        private void DisableMotionBlur()
+        {
+            HDAdditionalCameraData data = GetComponent<HDAdditionalCameraData>();
+            if (data == null) return;
+            data.customRenderingSettings = true;
+            data.renderingPathCustomFrameSettings.SetEnabled(FrameSettingsField.MotionBlur, false);
+            data.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)FrameSettingsField.MotionBlur] = true;
+        }
 
         // After MinimapFollowPlayer.Update has placed the camera for this frame.
         private void LateUpdate()
