@@ -23,6 +23,7 @@ namespace FastAndFractured
         private Vector3 _viewScale;
         private float _pixelsPerMetre;
         private float _marginPixels;
+        private Vector2 _iconSize = new Vector2(15f, 15f);
         private Image _worldIcon;
         private Image _hudIcon;
         private Canvas _ownCanvas;
@@ -178,7 +179,8 @@ namespace FastAndFractured
             RectTransform hud = _hudIcon.rectTransform;
             hud.anchorMin = hud.anchorMax = hud.pivot = CENTRE;
             hud.localPosition = _viewRect.localPosition;
-            hud.sizeDelta = new Vector2(world.rect.width * world.lossyScale.x, world.rect.height * world.lossyScale.y) * _pixelsPerMetre;
+            _iconSize = new Vector2(world.rect.width * world.lossyScale.x, world.rect.height * world.lossyScale.y);
+            hud.sizeDelta = _iconSize * _pixelsPerMetre;
             _hudIcon.color = _worldIcon.color;
             _hudIcon.preserveAspect = _worldIcon.preserveAspect;
             _worldIcon.enabled = false;
@@ -223,6 +225,25 @@ namespace FastAndFractured
         }
 
         private static readonly Vector2 CENTRE = new Vector2(0.5f, 0.5f);
+
+        public bool IsBound => _viewRect != null;
+
+        public RectTransform IconHolder => _viewRect != null ? _viewRect.parent as RectTransform : null;
+
+        public float PixelsPerMetre => _pixelsPerMetre;
+
+        public Vector2 IconSize => _iconSize * _pixelsPerMetre;
+
+        public int IconSiblingIndex => _viewRect != null ? _viewRect.GetSiblingIndex() + 1 : 0;
+
+        public void PlaceIcon(RectTransform icon, Vector3 worldPosition, float worldYaw)
+        {
+            if (_viewRect == null || icon == null) return;
+            float cameraYaw = transform.eulerAngles.y;
+            icon.localPosition = _viewRect.localPosition +
+                                 (Vector3)PictureOffset(worldPosition, _renderedPosition, cameraYaw, _pixelsPerMetre);
+            icon.localRotation = Quaternion.Euler(0f, 0f, IconTurn(cameraYaw, worldYaw));
+        }
 
         public static Vector2 CentredPosition(Vector2 anchoredPosition, Vector2 pivot, Vector2 size, Vector3 scale) =>
             anchoredPosition + new Vector2((0.5f - pivot.x) * size.x * scale.x, (0.5f - pivot.y) * size.y * scale.y);

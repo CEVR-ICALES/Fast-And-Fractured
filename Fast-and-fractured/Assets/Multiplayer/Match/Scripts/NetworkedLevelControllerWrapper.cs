@@ -209,6 +209,7 @@ namespace FastAndFractured.Multiplayer
             _levelController.onLevelPreStart.AddListener(ResizeLocalPlayerIcon);
             AssignScreenShakeChannels(characters);
             CarNameplate.AttachAll(characters);
+            MinimapCarMarker.AttachAll(characters);
             ApplyLocalAccessories(characters);
 
         }
@@ -305,6 +306,7 @@ namespace FastAndFractured.Multiplayer
             RegisterCharactersCustomStartGuard();
             AssignScreenShakeChannels(_levelController.InGameCharacters);
             CarNameplate.AttachAll(_levelController.InGameCharacters);
+            MinimapCarMarker.AttachAll(_levelController.InGameCharacters);
             ApplyLocalAccessories(_levelController.InGameCharacters);
         }
 
@@ -825,6 +827,7 @@ namespace FastAndFractured.Multiplayer
             ForceRefreshHUDSprites(LocalPlayerNameCode);
             BindLocalPlayerHUD();
             ResizeLocalPlayerIcon();
+            MinimapCarMarker.AttachAll(_levelController.InGameCharacters);
             MpCanary.Mark($"HostMigration: local player is now '{localCar.name}' ({ordered.Count} HUD singleton(s) rebound)");
         }
 

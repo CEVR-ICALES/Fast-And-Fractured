@@ -732,6 +732,8 @@ namespace FastAndFractured.Multiplayer
         #endregion
         
         #region PUBLIC_API
+        public string SkinNameCode => _skinNameCode.Value;
+
         public float GetSyncedEndurance() => _syncedEndurance.Value;
         
         public float GetMaxEndurance() => _coreStats != null ? _coreStats.MaxEndurance : 0f;
