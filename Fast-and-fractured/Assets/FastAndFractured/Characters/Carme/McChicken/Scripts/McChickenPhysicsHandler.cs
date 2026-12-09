@@ -19,6 +19,8 @@ namespace FastAndFractured
         [SerializeField] private float bounceDuration;
         [SerializeField] private float climbingDotThreshold = 0.7f;
         [SerializeField] private float chickenForce;
+        [SerializeField] private float applyImpulseTime = 0.5f;
+        [SerializeField] private float speedLimit = 600f;
         private const float GROUNDED_GRACE_TIME = 0.8f;
         private const float FORCE_Y_OFFSET = 0.25f;
 
@@ -111,7 +113,7 @@ namespace FastAndFractured
                     
                     physicsBehaviour.StatsController.TakeEndurance(ENDURANCE_DAMAGE_ON_COLLISION, false, gameObject);
                     physicsBehaviour.CarImpactHandler.OnHasBeenPushed(physicsBehaviour);
-                    physicsBehaviour.AddForce(finalForce, ForceMode.Impulse);
+                    physicsBehaviour.ApplyImpulse(finalForce, ForceMode.Impulse,true,applyImpulseTime,true,speedLimit);
                     if(collision.gameObject == this.gameObject.GetComponent<McChicken>().Creator)
                     {
                         return;

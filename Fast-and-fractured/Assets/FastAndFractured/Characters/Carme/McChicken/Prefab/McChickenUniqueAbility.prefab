@@ -47,10 +47,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 515776347792994909}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 100
-  m_Drag: 3.96
-  m_AngularDrag: 0.05
+  m_LinearDamping: 3.96
+  m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 2.2, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -79,7 +79,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 842e7e5e5b2194145b1a5c8e25a67bb9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  launchTime: 0.8
+  launchTime: 0.5
   jumpHeight: 3
   finalScaleDuration: 1.5
   finalScale: {x: 2.6, y: 2.6, z: 2.6}

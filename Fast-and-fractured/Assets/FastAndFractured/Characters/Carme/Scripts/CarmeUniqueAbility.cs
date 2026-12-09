@@ -80,7 +80,7 @@ namespace FastAndFractured
             _primaryRay.origin = uniqueAbilityShootPoint.position;
             _primaryRay.direction = _aimDirection;
 
-            bool hitObstacle = Physics.Raycast(_primaryRay, out _primaryHit, rayCastDistance, obstacleLayerMask);
+            bool hitObstacle = Physics.Raycast(_primaryRay, out _primaryHit, rayCastDistance + physicsBehaviour.Rb.linearVelocity.magnitude, obstacleLayerMask);
 
             Vector3 checkPoint = hitObstacle ? _primaryHit.point : _primaryRay.GetPoint(rayCastDistance);
 
