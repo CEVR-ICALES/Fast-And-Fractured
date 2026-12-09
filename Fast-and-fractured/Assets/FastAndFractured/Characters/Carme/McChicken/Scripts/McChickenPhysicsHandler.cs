@@ -20,7 +20,7 @@ namespace FastAndFractured
         [SerializeField] private float climbingDotThreshold = 0.7f;
         [SerializeField] private float chickenForce;
         [SerializeField] private float applyImpulseTime = 0.5f;
-        [SerializeField] private float speedLimit = 600f;
+        [SerializeField] private float onCollisionspeedLimit = 600f;
         private const float GROUNDED_GRACE_TIME = 0.8f;
         private const float FORCE_Y_OFFSET = 0.25f;
 
@@ -93,6 +93,7 @@ namespace FastAndFractured
         private void HandleCharCollision(Collision collision)
         {
             PhysicsBehaviour physicsBehaviour;
+            StatsController statsController;
             if(collision.gameObject.TryGetComponent(out physicsBehaviour))
             {
                 _rb.isKinematic = true;
@@ -106,24 +107,29 @@ namespace FastAndFractured
                     physicsBehaviour.OnCarHasBeenPushed();
                     return;
                 }
-                Vector3 collisionNormal = -collision.contacts[0].normal;
-                Vector3 finalForce = (collisionNormal + Vector3.up * FORCE_Y_OFFSET).normalized * chickenForce;
-                if(!physicsBehaviour.HasBeenPushed)
+                if (collision.gameObject.TryGetComponent(out statsController))
                 {
-                    
-                    physicsBehaviour.StatsController.TakeEndurance(ENDURANCE_DAMAGE_ON_COLLISION, false, gameObject);
-                    physicsBehaviour.CarImpactHandler.OnHasBeenPushed(physicsBehaviour);
-                    physicsBehaviour.ApplyImpulse(finalForce, ForceMode.Impulse,true,applyImpulseTime,true,speedLimit);
-                    if(collision.gameObject == this.gameObject.GetComponent<McChicken>().Creator)
+                    float otherCarEnduranceFactor = statsController.Endurance / statsController.MaxEndurance; // calculate current value of the other car endurance
+                    float otherCarWeight = statsController.Weight;
+                    float otherCarEnduranceImportance = statsController.EnduranceImportanceWhenColliding;
+                    Vector3 collisionNormal = -collision.contacts[0].normal;
+                    float chickenForceWithCarFactor = physicsBehaviour.CalculateForceToApplyToOtherCar(otherCarEnduranceFactor, otherCarWeight, otherCarEnduranceImportance, chickenForce);
+                    Vector3 finalForce = (collisionNormal + Vector3.up * FORCE_Y_OFFSET).normalized * chickenForceWithCarFactor;
+                    if (!physicsBehaviour.HasBeenPushed)
                     {
-                        return;
+
+                        physicsBehaviour.StatsController.TakeEndurance(ENDURANCE_DAMAGE_ON_COLLISION, false, gameObject);
+                        physicsBehaviour.CarImpactHandler.OnHasBeenPushed(physicsBehaviour);
+                        physicsBehaviour.ApplyImpulse(finalForce, ForceMode.Impulse, true, applyImpulseTime, true, onCollisionspeedLimit);
+                        if (collision.gameObject == gameObject.GetComponent<McChicken>().Creator)
+                        {
+                            return;
+                        }
+                       statsController.lastEnemyThatPushedMe = gameObject.GetComponent<McChicken>().Creator;
                     }
-                    collision.gameObject.GetComponent<StatsController>().lastEnemyThatPushedMe = this.gameObject.GetComponent<McChicken>().Creator;
                 }
                 
             }
-
-
         }
 
         private void NotifyStartClimbing(Vector3 climbPoint)

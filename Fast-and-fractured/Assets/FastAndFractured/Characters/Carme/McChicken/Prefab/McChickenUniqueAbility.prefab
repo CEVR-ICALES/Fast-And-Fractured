@@ -82,7 +82,7 @@ MonoBehaviour:
   launchTime: 0.5
   jumpHeight: 3
   finalScaleDuration: 1.5
-  finalScale: {x: 2.6, y: 2.6, z: 2.6}
+  finalScale: {x: 3.6, y: 3.6, z: 3.6}
 --- !u!114 &2123489645489135063
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -95,13 +95,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20cc9b9c931c5e04e81ecc529ba31113, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  initialMoveSpeed: 15
-  airSpeed: 6
-  rotationSpeed: 2
+  initialMoveSpeed: 40
+  airSpeed: 12
+  rotationSpeed: 4
   maxSlopeAngle: 22
-  jumpDuration: 2.5
+  jumpDuration: 1
   jumpHeight: 3
-  customGravity: 80
+  customGravity: 100
 --- !u!114 &145357936756548396
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127,7 +127,9 @@ MonoBehaviour:
   bounceCooldown: 0.5
   bounceDuration: 0.1
   climbingDotThreshold: 0.7
-  chickenForce: 280000
+  chickenForce: 70000
+  applyImpulseTime: 1
+  speedLimit: 600
 --- !u!136 &2682093736903630942
 CapsuleCollider:
   m_ObjectHideFlags: 0
