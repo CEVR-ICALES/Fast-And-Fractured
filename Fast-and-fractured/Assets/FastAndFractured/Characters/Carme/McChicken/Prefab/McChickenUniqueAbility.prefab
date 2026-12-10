@@ -81,7 +81,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   launchTime: 0.5
   jumpHeight: 3
-  finalScaleDuration: 1.5
+  finalScaleDuration: 1
   finalScale: {x: 3.6, y: 3.6, z: 3.6}
 --- !u!114 &2123489645489135063
 MonoBehaviour:
@@ -129,7 +129,7 @@ MonoBehaviour:
   climbingDotThreshold: 0.7
   chickenForce: 70000
   applyImpulseTime: 1
-  speedLimit: 600
+  onCollisionspeedLimit: 600
 --- !u!136 &2682093736903630942
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -189,8 +189,8 @@ MonoBehaviour:
   headTargetRotationObj: {fileID: 410893916333515223}
   lastHeadTargetRotationObj: {fileID: 8833669262150023586}
   nextHeadTargetRotationObj: {fileID: 400886470514161966}
-  horizontalViewAngle: 130
-  verticalViewAngle: 30
+  horizontalViewAngle: 180
+  verticalViewAngle: 0
   targetDistance: 5
   rotationMovementEasing:
     serializedVersion: 2
@@ -1009,6 +1009,22 @@ PrefabInstance:
     - target: {fileID: 2238663617221990371, guid: 1bb1098504aabd24a84b41bcba44f5b4, type: 3}
       propertyPath: m_Layer
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7314736224602099211, guid: 1bb1098504aabd24a84b41bcba44f5b4, type: 3}
+      propertyPath: InitialModule.startSize.scalar
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7314736224602099211, guid: 1bb1098504aabd24a84b41bcba44f5b4, type: 3}
+      propertyPath: InitialModule.startSpeed.scalar
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 7314736224602099211, guid: 1bb1098504aabd24a84b41bcba44f5b4, type: 3}
+      propertyPath: InitialModule.startSize.minScalar
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7314736224602099211, guid: 1bb1098504aabd24a84b41bcba44f5b4, type: 3}
+      propertyPath: InitialModule.startSpeed.minScalar
+      value: 10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

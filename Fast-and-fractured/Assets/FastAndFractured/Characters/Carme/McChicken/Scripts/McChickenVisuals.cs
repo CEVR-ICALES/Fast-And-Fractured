@@ -28,10 +28,10 @@ public class McChickenVisuals : MonoBehaviour
     [SerializeField] private float targetDistance;
     [SerializeField] private AnimationCurve rotationMovementEasing;
 
-    private const float MIN_HEAD_MOVE_DURATION = 0.5f; 
-    private const float MAX_HEAD_MOVE_DURATION = 1f; 
-    private const float MIN_TIME_BETWEEN_HEAD_CHANGES = 1f; 
-    private const float MAX_TIME_BETWEEN_HEAD_CHANGES = 2f; 
+    private const float MIN_HEAD_MOVE_DURATION = 1f; 
+    private const float MAX_HEAD_MOVE_DURATION = 2f; 
+    private const float MIN_TIME_BETWEEN_HEAD_CHANGES = 0.5f; 
+    private const float MAX_TIME_BETWEEN_HEAD_CHANGES = 1f; 
 
     private ITimer _changeTimer;
     private ITimer _moveTimer;
@@ -45,9 +45,13 @@ public class McChickenVisuals : MonoBehaviour
         eggModel.SetActive(true);
     }
 
-    public void OnLand()
+    private void LateUpdate()
     {
         ScheduleNextHeadTargetChange();
+    }
+
+    public void OnLand()
+    {
         eggModel.SetActive(false);
         chickenModel.SetActive(true);
         spawnFeathersVfx.Play();
@@ -88,11 +92,14 @@ public class McChickenVisuals : MonoBehaviour
     private void ScheduleNextHeadTargetChange()
     {
         float waitTime = Random.Range(MIN_TIME_BETWEEN_HEAD_CHANGES, MAX_TIME_BETWEEN_HEAD_CHANGES);
-        _changeTimer = TimerSystem.Instance.CreateTimer(waitTime, TimerDirection.INCREASE, () =>
+        if (_changeTimer == null&&_moveTimer==null)
         {
-            _changeTimer = null;
-            GenerateNewTargetPosition();
-        });
+            _changeTimer = TimerSystem.Instance.CreateTimer(waitTime, TimerDirection.INCREASE, () =>
+            {
+                _changeTimer = null;
+                GenerateNewTargetPosition();
+            });
+        }
     }
 
     private void GenerateNewTargetPosition()
@@ -111,7 +118,6 @@ public class McChickenVisuals : MonoBehaviour
     {
         lastHeadTargetRotationObj.position = headTargetRotationObj.transform.position;
         _currentMoveDuration = Random.Range(MIN_HEAD_MOVE_DURATION, MAX_HEAD_MOVE_DURATION);
-
         _moveTimer = TimerSystem.Instance.CreateTimer(_currentMoveDuration, TimerDirection.INCREASE, onTimerIncreaseComplete: () =>
         {
             ScheduleNextHeadTargetChange();
