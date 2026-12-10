@@ -58,10 +58,15 @@ public class McChickenVisuals : MonoBehaviour
         movementFeathersVfx.Play();
     }
 
+    public void OnMakeSmaller()
+    {
+        spawnFeathersVfx.Play();
+    }
+
     public void OnEnd()
     {
         chickenModel.SetActive(false);
-        spawnFeathersVfx.Play();
+        movementFeathersVfx.Stop();
     }
 
     public void OnChickenOnFloor()

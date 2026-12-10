@@ -87,6 +87,7 @@ namespace FastAndFractured
 
         public void KillMcChicken()
         {
+            _visualsHandler.OnMakeSmaller();
             _scaleTween = transform.DOScale(_initialScale, finalScaleDuration)
                .SetEase(Ease.OutBack)
                .OnComplete(() =>
