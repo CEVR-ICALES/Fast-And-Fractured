@@ -1,11 +1,12 @@
 using DG.Tweening;
 using UnityEngine;
 using Utilities;
+using Utilities.Managers.PauseSystem;
 
 namespace FastAndFractured
 {
     [RequireComponent(typeof(Rigidbody), typeof(Collider))]
-    public class McChicken : MonoBehaviour
+    public class McChicken : MonoBehaviour, IPausable
     {
         [Header("Launch Settings")]
         [SerializeField] private float launchTime = 1f;
@@ -19,6 +20,8 @@ namespace FastAndFractured
 
         // state variables
         private bool _hasLanded = false;
+        private bool _isjumpTweenPaused = false;
+        private bool _isScaleTweenPaused = false;
 
         // physics references
         private Rigidbody _rb;
@@ -32,12 +35,14 @@ namespace FastAndFractured
         // timers
         private ITimer _climbStartTimer;
         private Tween _jumpTween;
+        private Tween _scaleTween;
         private GameObject _creator;
         public GameObject Creator { get => _creator; set => _creator = value; }
         private const int NUMBER_OF_JUMPS = 1;
 
         private void Awake()
         {
+            PauseManager.Instance.RegisterPausable(this);
             _rb = GetComponent<Rigidbody>();
             _mainCollider = GetComponent<Collider>();
             _movementHandler = GetComponent<McChickenMovement>();
@@ -58,7 +63,6 @@ namespace FastAndFractured
             launchSound?.SetPitch(audioSettings.ChickenLaunchPitch);
             _moveDirection = direction.normalized;
             _rb.freezeRotation = true;
-
             _jumpTween = transform.DOJump(targetPosition, jumpHeight, NUMBER_OF_JUMPS, launchTime)
                .SetEase(Ease.InSine)
                .OnComplete(Land);
@@ -74,7 +78,7 @@ namespace FastAndFractured
             _rb.isKinematic = false;
             _rb.linearVelocity = Vector3.zero;
             _visualsHandler.OnLand();
-            transform.DOScale(finalScale, finalScaleDuration)
+            _scaleTween = transform.DOScale(finalScale, finalScaleDuration)
                 .SetEase(Ease.OutBack)
                 .OnComplete(() => _movementHandler.StartMoving(_moveDirection));
         }
@@ -82,7 +86,36 @@ namespace FastAndFractured
         private void OnDestroy()
         {
             _jumpTween?.Kill();
+            _scaleTween?.Kill();
             _climbStartTimer?.StopTimer();
+        }
+
+        public void OnPause()
+        {
+            if (_jumpTween.IsPlaying())
+            {
+                _jumpTween.Pause();
+                _isjumpTweenPaused = true;
+            }
+            if(_scaleTween.IsPlaying())
+            {
+                _scaleTween.Pause();
+                _isScaleTweenPaused = true;
+            }
+        }
+
+        public void OnResume()
+        {
+            if (_isjumpTweenPaused)
+            {
+                _isjumpTweenPaused = false;
+                _jumpTween.TogglePause();
+            }
+            if (_isScaleTweenPaused)
+            {
+                _isScaleTweenPaused = false;
+                _scaleTween.TogglePause();
+            }
         }
     }
 
