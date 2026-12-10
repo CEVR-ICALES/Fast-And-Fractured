@@ -14,6 +14,7 @@ namespace FastAndFractured
 
         [Header("Scaling")]
         [SerializeField] private float finalScaleDuration = 0.5f;
+        private Vector3 _initialScale = Vector3.zero;
         [SerializeField] private Vector3 finalScale = Vector3.one;
 
         private Collider _mainCollider;
@@ -78,9 +79,21 @@ namespace FastAndFractured
             _rb.isKinematic = false;
             _rb.linearVelocity = Vector3.zero;
             _visualsHandler.OnLand();
+            _initialScale = transform.localScale;
             _scaleTween = transform.DOScale(finalScale, finalScaleDuration)
                 .SetEase(Ease.OutBack)
                 .OnComplete(() => _movementHandler.StartMoving(_moveDirection));
+        }
+
+        public void KillMcChicken()
+        {
+            _scaleTween = transform.DOScale(_initialScale, finalScaleDuration)
+               .SetEase(Ease.OutBack)
+               .OnComplete(() =>
+               {
+                   _visualsHandler.OnEnd();
+                   Destroy(gameObject);
+               });
         }
 
         private void OnDestroy()

@@ -56,11 +56,13 @@ namespace FastAndFractured
             EndAbilityEffects();
             landPoint.y = landPoint.y + landPointYOffset;
             GameObject uniqueAbility = Instantiate(chickenPrefab, uniqueAbilityShootPoint.position, Quaternion.LookRotation(_aimDirection));
-            uniqueAbility.GetComponent<McChicken>().InitializeChicken(landPoint, _aimDirection);
-            uniqueAbility.GetComponent<McChicken>().Creator = physicsBehaviour.gameObject;
+
+            McChicken uniqueAbilityBehaviour = uniqueAbility.GetComponent<McChicken>();
+            uniqueAbilityBehaviour.InitializeChicken(landPoint, _aimDirection);
+            uniqueAbilityBehaviour.Creator = physicsBehaviour.gameObject;
             _durationTimer = TimerSystem.Instance.CreateTimer(abilityData.Duration, TimerDirection.INCREASE, () =>
             {
-                DestroyUniqueAbility(uniqueAbility);
+                DestroyUniqueAbility(uniqueAbilityBehaviour);
             });
 
         }
@@ -71,10 +73,10 @@ namespace FastAndFractured
             StopCooldown();
         }
 
-        private void DestroyUniqueAbility(GameObject uniqueAbility)
+        private void DestroyUniqueAbility(McChicken uniqueAbilityBehaviour)
         {
             StopCooldown(); 
-            Destroy(uniqueAbility);
+            uniqueAbilityBehaviour.KillMcChicken();
         }
 
         #region Calculate Landing Ppint
