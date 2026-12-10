@@ -151,6 +151,11 @@ public class CarInjector : MonoBehaviour
             }
 
         }
+        UniqueCharacterComponentsToInstall uniqueCharacterComponent = transform.GetComponentInChildren<UniqueCharacterComponentsToInstall>();
+        if (uniqueCharacterComponent != null)
+        {
+            uniqueCharacterComponent.InstallCharacterUniqueComponent(nameCode);
+        }
 
         return injectedCar;
     }
