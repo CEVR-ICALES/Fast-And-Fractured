@@ -4990,6 +4990,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5570406966506803950, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 9028796830623588559}
+    - targetCorrespondingSourceObject: {fileID: 5570406966506803950, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 794719977861410698}
   m_SourcePrefab: {fileID: 100100000, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
 --- !u!4 &749311536596017757 stripped
 Transform:
@@ -5030,8 +5033,8 @@ MonoBehaviour:
       m_Calls: []
   isAbilityActive: 0
   cooldownReductionMultiplier: 2
-  speedBoostMultiplier: 1.2
-  accelerationBoostMultiplier: 1.2
+  speedBoostMultiplier: 1.1
+  accelerationBoostMultiplier: 1.1
   baseForceBoostMultiplier: 1.6
   weightBoostMultiplier: 1.4
   uniqueAbilityDuration: 35
@@ -5044,7 +5047,8 @@ MonoBehaviour:
   xRotationSpeed: 40
   orbitCenter: {fileID: 4250718481767986776}
   vfxParent: {fileID: 7321467167139881742}
-  hairMaterial: {fileID: 2100000, guid: 27fa003b99e10e24eac64d6c589027cd, type: 2}
+  HairMaterial: {fileID: 2100000, guid: 27fa003b99e10e24eac64d6c589027cd, type: 2}
+  exposureTime: 1.7
   croquettePrefab: {fileID: 3196287454565126686, guid: 0a442841012210a47841e0e2a6ff06bf, type: 3}
   ssjUltiReference:
     Guid:
@@ -5087,6 +5091,21 @@ MonoBehaviour:
   firstReactionDuration: 0.1
   returnReactionDuration: 0.8
   impactReturnSmoothing: 8
+--- !u!114 &794719977861410698
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1921552221463974689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e73dd1bcb7dc304f9a00659fd0f8cf2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UniqueMariaAntoniaComponentsToInstall
+  hairGILF: {fileID: 2100000, guid: b163f3d42432c204eb12f4ce94ba04a2, type: 2}
+  hairGold: {fileID: 2100000, guid: bd3ccb9e28b2b4e4cbffa12cb89c79c6, type: 2}
+  mariaAntoniaUniqueAbility: {fileID: 6615745590694277767}
 --- !u!1 &2701408875522869414 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8257880983716890985, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}

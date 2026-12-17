@@ -4,6 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using Utilities;
 using Utilities.Audio;
+using DG.Tweening;
 
 namespace FastAndFractured
 {
@@ -57,13 +58,17 @@ namespace FastAndFractured
         [SerializeField] private GameObject vfxParent;
 
         [Tooltip("The material which will have its emissive texture modified")]
-        [SerializeField] private Material hairMaterial;
+        public Material HairMaterial;
+
 
         // Store the original Exposure Weight value
         private float _originalExposureWeight;
 
         // Value to set when the ultimate ability is active
         private float _activeExposureWeight = 0f;
+
+        [SerializeField]
+        private float exposureTime = 1f;
 
         public GameObject croquettePrefab;
 
@@ -90,8 +95,8 @@ namespace FastAndFractured
             {
                 mariaAntoniaStatsController = GetComponent<StatsController>();
             }
-            if (hairMaterial != null)
-                _originalExposureWeight = hairMaterial.GetFloat(MATERIAL_EMISSIVE);
+            if (HairMaterial != null)
+                _originalExposureWeight = HairMaterial.GetFloat(MATERIAL_EMISSIVE);
                 
             StartCooldown();
         }
@@ -122,7 +127,7 @@ namespace FastAndFractured
                 return false;
             }
 
-            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.COOLDOWN_SPEED, cooldownReductionMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.COOLDOWN_SPEED, cooldownReductionMultiplier); //I think is to op to reduce cooldowns too
             mariaAntoniaStatsController.ProductCharStats(Enums.Stats.MAX_SPEED, speedBoostMultiplier);
             mariaAntoniaStatsController.ProductCharStats(Enums.Stats.ACCELERATION, speedBoostMultiplier);
             mariaAntoniaStatsController.ProductCharStats(Enums.Stats.WEIGHT, weightBoostMultiplier);
@@ -158,6 +163,7 @@ namespace FastAndFractured
         private void OnDestroy()
         {
             GameplayAudio.Stop(ref _abilitySound);
+            HairMaterial.SetFloat(MATERIAL_EMISSIVE, _originalExposureWeight);
         }
 
         #region Croquette Methods
@@ -296,16 +302,16 @@ namespace FastAndFractured
         /// </summary>
         private void ActivateHairEmission(bool isActive)
         {
-            if (hairMaterial != null)
+            if (HairMaterial != null)
             {
                 if (isActive)
                 {
-                    hairMaterial.SetFloat(MATERIAL_EMISSIVE, _activeExposureWeight);
+                    HairMaterial.DOFloat(_activeExposureWeight, MATERIAL_EMISSIVE,exposureTime);
                     DynamicGI.UpdateEnvironment();
                 }
                 else
                 {
-                    hairMaterial.SetFloat(MATERIAL_EMISSIVE, _originalExposureWeight);
+                    HairMaterial.DOFloat(_activeExposureWeight, MATERIAL_EMISSIVE, exposureTime);
                     DynamicGI.UpdateEnvironment();
                 }
             }
