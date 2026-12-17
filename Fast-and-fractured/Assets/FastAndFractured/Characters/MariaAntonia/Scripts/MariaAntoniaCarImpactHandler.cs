@@ -8,8 +8,6 @@ namespace FastAndFractured
 
         private MariaAntoniaUniqueAbility _uniqueAbilityController;
 
-        private float forceMod = 1.3f; // testing value
-
         private void Awake()
         {
             _uniqueAbilityController = gameObject.GetComponent<MariaAntoniaUniqueAbility>();
@@ -34,7 +32,7 @@ namespace FastAndFractured
         {
             if(_uniqueAbilityController.IsAbilityActive)
             {
-                return forceToApply * forceMod;
+                _uniqueAbilityController.ConsumeCroquette();
             }
 
             return forceToApply;

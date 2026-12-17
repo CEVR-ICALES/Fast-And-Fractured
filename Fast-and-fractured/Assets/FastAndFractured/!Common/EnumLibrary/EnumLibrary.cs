@@ -149,7 +149,9 @@ namespace Enums
         NORMAL_DAMAGE,
         PUSH_FORCE,
         COOLDOWN_SPEED,
-        MAX_SPEED_MULTIPLIER
+        MAX_SPEED_MULTIPLIER,
+        BASE_FORCE,
+        WEIGHT,
     }
 
     public enum TimerDirection

@@ -15,7 +15,16 @@ namespace FastAndFractured
         public float cooldownReductionMultiplier;
 
         [Tooltip("Multiplier to increase the stats (example: 1.2 increases the stats by 20%)")]
-        public float statBoostMultiplier;
+        public float speedBoostMultiplier;
+
+        [Tooltip("Multiplier to increase the stats (example: 1.2 increases the stats by 20%)")]
+        public float accelerationBoostMultiplier;
+
+        [Tooltip("Multiplier to increase the stats (example: 1.2 increases the stats by 20%)")]
+        public float baseForceBoostMultiplier;
+
+        [Tooltip("Multiplier to increase the stats (example: 1.2 increases the stats by 20%)")]
+        public float weightBoostMultiplier;
 
         [Tooltip("Unique ability duration in seconds")]
         public float uniqueAbilityDuration;
@@ -62,7 +71,7 @@ namespace FastAndFractured
 
         [SerializeField] private StatsController mariaAntoniaStatsController;
 
-        private ITimer _timer;
+        private ITimer _endAbilityTimer;
         private IAudioVoice _abilitySound;
 
         private List<GameObject> _croquetteList = new List<GameObject>();
@@ -113,26 +122,37 @@ namespace FastAndFractured
                 return false;
             }
 
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.COOLDOWN_SPEED, cooldownReductionMultiplier, uniqueAbilityDuration);
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.MAX_SPEED, statBoostMultiplier, uniqueAbilityDuration);
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.ACCELERATION, statBoostMultiplier, uniqueAbilityDuration);
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.NORMAL_DAMAGE, statBoostMultiplier, uniqueAbilityDuration);
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.PUSH_FORCE, statBoostMultiplier, uniqueAbilityDuration);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.COOLDOWN_SPEED, cooldownReductionMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.MAX_SPEED, speedBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.ACCELERATION, speedBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.WEIGHT, weightBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.BASE_FORCE, baseForceBoostMultiplier);
 
             GenerateCroquettes(numberOfCroquettes);
             StartVFX();
             ActivateHairEmission(true); 
-            _timer = TimerSystem.Instance.CreateTimer(
+            _endAbilityTimer = TimerSystem.Instance.CreateTimer(
                 duration: uniqueAbilityDuration,
                 onTimerDecreaseComplete: () =>
                 {
-                    StopVFX();
-                    ActivateHairEmission(false);
-                    GameplayAudio.Stop(ref _abilitySound);
                     EndAbilityEffects();
-                    ClearCroquettes();
                 });
             return true;
+        }
+
+        protected override void EndAbilityEffects()
+        {
+            base.EndAbilityEffects();
+
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.COOLDOWN_SPEED, 1/cooldownReductionMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.MAX_SPEED, 1/speedBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.ACCELERATION, 1/speedBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.WEIGHT, 1 / weightBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.BASE_FORCE, 1 / baseForceBoostMultiplier);
+            StopVFX();
+            ActivateHairEmission(false);
+            GameplayAudio.Stop(ref _abilitySound);
+            ClearCroquettes();
         }
 
         private void OnDestroy()
@@ -198,6 +218,12 @@ namespace FastAndFractured
                 _croquetteList.RemoveAt(0);
                 _croquetteAngleList.RemoveAt(0);
                 Destroy(croquette);
+            }
+            else
+            {
+                _endAbilityTimer.StopTimer();
+                _endAbilityTimer = null;
+                EndAbilityEffects();
             }
         }
 
