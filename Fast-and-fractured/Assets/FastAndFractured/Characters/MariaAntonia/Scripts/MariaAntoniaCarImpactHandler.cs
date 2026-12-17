@@ -20,22 +20,18 @@ namespace FastAndFractured
 
         public override void OnHasPushedOtherCar(PhysicsBehaviour carPhysicsBehaviour)
         {
-            base.OnHasPushedOtherCar(carPhysicsBehaviour);
             if (_uniqueAbilityController.IsAbilityActive)
             {
                 _uniqueAbilityController.ConsumeCroquette();
             }
         }
 
-
-        public override float ApplyModifierToPushForceAsAttacker(float forceToApply, ModifiedCarState otherCarModifiedState, bool isFrontalHit, bool isOtherCarDahsing)
+        public override void OnHasBeenPushed(PhysicsBehaviour carPhysicsBehaviour)
         {
-            if(_uniqueAbilityController.IsAbilityActive)
+            if (_uniqueAbilityController.IsAbilityActive)
             {
                 _uniqueAbilityController.ConsumeCroquette();
             }
-
-            return forceToApply;
         }
     }
 }
