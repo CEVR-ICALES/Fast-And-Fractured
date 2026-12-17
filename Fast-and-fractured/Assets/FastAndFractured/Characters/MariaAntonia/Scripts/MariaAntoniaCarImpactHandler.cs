@@ -23,8 +23,10 @@ namespace FastAndFractured
         public override void OnHasPushedOtherCar(PhysicsBehaviour carPhysicsBehaviour)
         {
             base.OnHasPushedOtherCar(carPhysicsBehaviour);
-            
-            _uniqueAbilityController.ConsumeCroquette();
+            if (_uniqueAbilityController.IsAbilityActive)
+            {
+                _uniqueAbilityController.ConsumeCroquette();
+            }
         }
 
 
