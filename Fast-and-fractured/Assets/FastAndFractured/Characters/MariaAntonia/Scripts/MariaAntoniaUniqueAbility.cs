@@ -72,6 +72,13 @@ namespace FastAndFractured
 
         public GameObject croquettePrefab;
 
+        [SerializeField]
+        private float finalCroqueteScale = 5f;
+        [SerializeField]
+        private float croqueteScaleTime = 1f;
+        [SerializeField]
+        private float croqueteDestroyTime = 0.7f;
+
         public EventReference ssjUltiReference;
 
         [SerializeField] private StatsController mariaAntoniaStatsController;
@@ -181,6 +188,8 @@ namespace FastAndFractured
                 _croquetteAngleList.Add(angle);
                 Vector3 position = CalculateCroquettePosition(angle, 0);
                 GameObject croquette = Instantiate(croquettePrefab, position, Quaternion.identity);
+                Vector3 finalScale = croquette.transform.localScale * finalCroqueteScale;
+                croquette.transform.DOScale(finalCroqueteScale, croqueteScaleTime);
                 croquette.transform.parent = orbitCenter;
                 _croquetteList.Add(croquette);
             }
@@ -223,13 +232,13 @@ namespace FastAndFractured
                 GameObject croquette = _croquetteList[0];
                 _croquetteList.RemoveAt(0);
                 _croquetteAngleList.RemoveAt(0);
-                Destroy(croquette);
-            }
-            else
-            {
-                _endAbilityTimer.StopTimer();
-                _endAbilityTimer = null;
-                EndAbilityEffects();
+                KillCroquette(croquette);
+                if(_croquetteList.Count == 0)
+                {
+                    _endAbilityTimer.StopTimer();
+                    _endAbilityTimer = null;
+                    EndAbilityEffects();
+                }
             }
         }
 
@@ -240,10 +249,17 @@ namespace FastAndFractured
         {
             foreach (var croquette in _croquetteList)
             {
-                Destroy(croquette);
+                KillCroquette(croquette);
             }
             _croquetteList.Clear();
             _croquetteAngleList.Clear();
+        }
+
+        private void KillCroquette(GameObject croquette)
+        {
+            croquette.GetComponentInChildren<ParticleSystem>().Play();
+            croquette.transform.GetChild(0).gameObject.SetActive(false);
+            Destroy(croquette, croqueteDestroyTime);
         }
 
         /// <summary>
@@ -311,7 +327,7 @@ namespace FastAndFractured
                 }
                 else
                 {
-                    HairMaterial.DOFloat(_activeExposureWeight, MATERIAL_EMISSIVE, exposureTime);
+                    HairMaterial.DOFloat(_originalExposureWeight, MATERIAL_EMISSIVE, exposureTime);
                     DynamicGI.UpdateEnvironment();
                 }
             }
