@@ -14,6 +14,7 @@ namespace FastAndFractured
 
         [Header("Scaling")]
         [SerializeField] private float finalScaleDuration = 0.5f;
+        [SerializeField] private float shrinkDuration = 1.5f;
         private Vector3 _initialScale = Vector3.zero;
         [SerializeField] private Vector3 finalScale = Vector3.one;
 
@@ -88,7 +89,7 @@ namespace FastAndFractured
         public void KillMcChicken()
         {
             _visualsHandler.OnMakeSmaller();
-            _scaleTween = transform.DOScale(_initialScale, finalScaleDuration)
+            _scaleTween = transform.DOScale(_initialScale, shrinkDuration)
                .SetEase(Ease.OutBack)
                .OnComplete(() =>
                {
