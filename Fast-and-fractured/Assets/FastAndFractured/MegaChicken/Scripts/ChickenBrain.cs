@@ -13,6 +13,12 @@ namespace FastAndFractured
         public bool IsJumping { get => _isJumping; }
         private bool _isLayingEgg = false;
         public bool IsLayingEgg { get => _isLayingEgg; }
+        private bool _isWarning = false;
+        public bool IsWarning { get => _isWarning; }
+        private bool _isRunning = false;
+        public bool IsRunning { get => _isRunning; }
+        private bool _isFlying = false;
+        public bool IsFlying { get => _isFlying; }
         private float _currentIdleTime = 0f;
         public float cooldownTime = 15f;
         [SerializeField, Range(0f, 1f)] private float chanceOfEgg = 0.6f;
@@ -22,6 +28,8 @@ namespace FastAndFractured
         private Animator _animator;
         private bool _isPaused = false;
         private bool _hasEggBeenLayed = false;
+        private Vector3 _originalPosition;
+        private Quaternion _originalRotation;
         private const int MAX_SPAWNING_EGGS_AT_ONCE = 4;
         private const float ANIMATION_TIME_UNTIL_CHANGE_TO_IDLE = 0.95f;
         private const float ANIMATION_TIME_UNTIL_LAYING_EGG = 0.5f;
@@ -29,6 +37,11 @@ namespace FastAndFractured
         private const string EGG_ANIMATION_NAME = "LayEgg";
         private const string BOOL_JUMPING_NAME = "IsJumping";
         private const string BOOL_EGG_NAME = "IsLayingEgg";
+        private const string BOOL_WARNING_NAME = "IsWarning";
+        private const string BOOL_RUNNING_NAME = "IsRunning";
+        private const string BOOL_FLYING_NAME = "IsFlying";
+        private const float RUNNING_SPEED = 100f;
+        private const float FLYING_SPEED = 30f;
 
         void OnEnable()
         {
@@ -37,6 +50,8 @@ namespace FastAndFractured
         void Start()
         {
             _animator = GetComponent<Animator>();
+            _originalPosition = transform.position;
+            _originalRotation = transform.rotation;
         }
 
         void Update()
