@@ -9,7 +9,7 @@ namespace StateMachine
     {
         public override void Act(Controller controller)
         {
-            // controller.GetBehaviour<ChickenBrain>().CheckIfJumpEnded();
+            controller.GetBehaviour<ChickenBrain>().CheckIfJumpEnded();
         }
     }
 }

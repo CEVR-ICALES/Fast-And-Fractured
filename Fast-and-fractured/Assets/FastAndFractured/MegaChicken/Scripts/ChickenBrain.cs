@@ -22,6 +22,8 @@ namespace FastAndFractured
         private float _currentIdleTime = 0f;
         public float cooldownTime = 15f;
         [SerializeField, Range(0f, 1f)] private float chanceOfEgg = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float chanceOfJump = 0.3f;
+        [SerializeField, Range(0f, 1f)] private float chanceOfWarning = 0.1f;
         public Pooltype pooltypeMegaChickenEgg;
         public GameObject[] eggSpawnPoints;
         public Animator Animator { get => _animator; }
@@ -42,6 +44,10 @@ namespace FastAndFractured
         private const string BOOL_FLYING_NAME = "IsFlying";
         private const float RUNNING_SPEED = 100f;
         private const float FLYING_SPEED = 30f;
+        private const float ROTATION_SPEED = 1f;
+        private const float WarningTime = 5f;
+        private float _currentWarningTime = 0f;
+        private float randomRotation = 0f;
 
         void OnEnable()
         {
@@ -74,15 +80,29 @@ namespace FastAndFractured
             {
                 _isIdle = false;
                 _currentIdleTime = 0f;
-                float rand = Random.value;
+                float totalChance = chanceOfEgg + chanceOfJump + chanceOfWarning;
+                if (totalChance < 1.0f)
+                {
+                    chanceOfEgg += 1.0f - totalChance;
+                }
+                else if (totalChance > 1.0f)
+                {
+                    chanceOfEgg /= totalChance;
+                    chanceOfJump /= totalChance;
+                    chanceOfWarning /= totalChance;
+                }
+                float rand = Random.Range(0f, 1f);
                 if (rand < chanceOfEgg)
                 {
                     _isLayingEgg = true;
                     _hasEggBeenLayed = false;
                 }
-                else
+                else if (rand < chanceOfEgg + chanceOfJump)
                 {
                     _isJumping = true;
+                }else
+                {
+                    _isWarning = true;
                 }
             }
         }
@@ -133,6 +153,47 @@ namespace FastAndFractured
                     _animator.SetBool(BOOL_JUMPING_NAME, false);
                 }
             }
+        }
+        public void WarnPlayers()
+        {
+            _animator.SetBool(BOOL_WARNING_NAME, true);
+            //reproduce a sound of warning
+        }
+        public void RotateWhileWarning()
+        {
+            if (randomRotation == 0f)
+            {
+                SelectRandomRotationToRun();  
+            }
+            Quaternion targetRotation = Quaternion.Euler(0, randomRotation, 0);
+            if (transform.rotation != targetRotation)
+            {
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, ROTATION_SPEED * Time.deltaTime);
+            }
+            _currentWarningTime += Time.deltaTime;
+            if (_currentWarningTime >= WarningTime)
+            {
+                _isWarning = false;
+                _isRunning = true;
+                _animator.SetBool(BOOL_WARNING_NAME, false);
+                _currentWarningTime = 0f;
+                randomRotation = 0f;
+            } 
+        }
+        private void SelectRandomRotationToRun()
+        {
+            randomRotation = Random.Range(0f, 360f);
+        }
+        public void RunToSelectedPoint()
+        {
+            if(_animator.GetBool(BOOL_RUNNING_NAME) == false)
+            {
+                _animator.SetBool(BOOL_RUNNING_NAME, true);
+            }
+        }
+        public void FlyToSelectedPoint()
+        {
+            
         }
         public void OnPause()
         {

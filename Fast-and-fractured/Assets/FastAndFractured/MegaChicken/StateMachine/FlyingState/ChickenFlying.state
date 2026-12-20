@@ -13,14 +13,11 @@ MonoBehaviour:
   m_Name: ChickenFlying
   m_EditorClassIdentifier: 
   enterActions: []
-  actions: []
+  actions:
+  - {fileID: 11400000, guid: 9b7864f3f042e4d449f4f2f252e715b0, type: 2}
   exitActions: []
   transitions:
-  - decision: {fileID: 11400000, guid: 1acdc4c3267c14f419fbc040bdd7867e, type: 2}
-    trueState: {fileID: 11400000, guid: 92746040ae9d02a4aa604ca125bc2b1d, type: 2}
-    falseState: {fileID: 0}
-    hasExitTime: 0
-  - decision: {fileID: 11400000, guid: c2480a629f8528041b6c614ab495d942, type: 2}
-    trueState: {fileID: 11400000, guid: 7422bddaf60f90a40a9c96ba97792859, type: 2}
+  - decision: {fileID: 11400000, guid: 9d5e3b7d8ee7d7343b0789255941ca26, type: 2}
+    trueState: {fileID: 11400000, guid: 3cdc57adcfe470b43966597aac078555, type: 2}
     falseState: {fileID: 0}
     hasExitTime: 0

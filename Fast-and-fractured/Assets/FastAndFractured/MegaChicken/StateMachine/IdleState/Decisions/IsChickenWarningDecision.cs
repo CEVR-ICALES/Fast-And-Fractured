@@ -8,7 +8,7 @@ namespace StateMachine
     {
         public override bool Decide(Controller controller)
         {
-            // return controller.GetBehaviour<ChickenBrain>().IsWarning;
+            return controller.GetBehaviour<ChickenBrain>().IsWarning;
         }
     }
 }
