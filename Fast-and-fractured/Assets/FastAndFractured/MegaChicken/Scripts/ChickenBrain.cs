@@ -7,6 +7,15 @@ namespace FastAndFractured
 {
     public class ChickenBrain : MonoBehaviour, IPausable
     {
+        private enum FlightPhase
+        {
+            None,
+            Ascending,
+            Horizontal,
+            RotatingToOriginal,
+            Descending
+        }
+
         private bool _isIdle = true;
         public bool IsIdle { get => _isIdle; }
         private bool _isJumping = false;
@@ -24,6 +33,9 @@ namespace FastAndFractured
         [SerializeField, Range(0f, 1f)] private float chanceOfEgg = 0.6f;
         [SerializeField, Range(0f, 1f)] private float chanceOfJump = 0.3f;
         [SerializeField, Range(0f, 1f)] private float chanceOfWarning = 0.1f;
+        public float WarningTime = 5f;
+        public float RunningSpeed = 100f;
+        public float FlyingSpeed = 60f;
         public Pooltype pooltypeMegaChickenEgg;
         public GameObject[] eggSpawnPoints;
         public GameObject particleSystem;
@@ -31,8 +43,19 @@ namespace FastAndFractured
         private Animator _animator;
         private bool _isPaused = false;
         private bool _hasEggBeenLayed = false;
+        private Rigidbody _rigidbody;
+        private Vector3 _runDirection;
+        private float _verticalVelocity;
+        private float _groundHeightOffset;
+        private float _lastGroundHeight;
+        private float _fallingTime;
+        private bool _hasStartedRunning;
+        private FlightPhase _flightPhase;
+        private float _flightTargetHeight;
         private Vector3 _originalPosition;
         private Quaternion _originalRotation;
+        private float _currentWarningTime = 0f;
+        private float randomRotation = 0f;
         private const int MAX_SPAWNING_EGGS_AT_ONCE = 4;
         private const float ANIMATION_TIME_UNTIL_CHANGE_TO_IDLE = 0.95f;
         private const float ANIMATION_TIME_UNTIL_LAYING_EGG = 0.5f;
@@ -43,12 +66,13 @@ namespace FastAndFractured
         private const string BOOL_WARNING_NAME = "IsWarning";
         private const string BOOL_RUNNING_NAME = "IsRunning";
         private const string BOOL_FLYING_NAME = "IsFlying";
-        private const float RUNNING_SPEED = 100f;
-        private const float FLYING_SPEED = 30f;
         private const float ROTATION_SPEED = 1f;
-        private const float WarningTime = 5f;
-        private float _currentWarningTime = 0f;
-        private float randomRotation = 0f;
+        private const float GROUND_SAMPLE_DISTANCE = 10f;
+        private const float GROUND_HORIZONTAL_TOLERANCE = 0.5f;
+        private const float FALL_GRAVITY_MULTIPLIER = 4f;
+        private const float FALLING_TIME_UNTIL_FLYING = 4f;
+        private const float FLIGHT_HEIGHT = 100f;
+        private const float FLYING_ROTATION_SPEED = 180f;
 
         void OnEnable()
         {
@@ -57,9 +81,18 @@ namespace FastAndFractured
         void Start()
         {
             _animator = GetComponent<Animator>();
+            _rigidbody = GetComponent<Rigidbody>();
             _originalPosition = transform.position;
             _originalRotation = transform.rotation;
             particleSystem.SetActive(false);
+            _lastGroundHeight = transform.position.y;
+
+            NavMeshHit groundHit;
+            if (NavMesh.SamplePosition(transform.position, out groundHit, GROUND_SAMPLE_DISTANCE, NavMesh.AllAreas))
+            {
+                _groundHeightOffset = transform.position.y - groundHit.position.y;
+                _lastGroundHeight = groundHit.position.y;
+            }
         }
 
         void Update()
@@ -72,6 +105,24 @@ namespace FastAndFractured
             {
                 GetRandomAction();
             }
+        }
+
+        void FixedUpdate()
+        {
+            if (_isPaused)
+            {
+                return;
+            }
+            if (_flightPhase != FlightPhase.None)
+            {
+                UpdateFlight();
+                return;
+            }
+            if (_hasStartedRunning)
+            {
+                RunningMovement();
+            }
+
         }
 
         
@@ -190,14 +241,150 @@ namespace FastAndFractured
         }
         public void RunToSelectedPoint()
         {
-            if(_animator.GetBool(BOOL_RUNNING_NAME) == false)
+            if (_isFlying)
             {
-                _animator.SetBool(BOOL_RUNNING_NAME, true);
+                return;
+            }
+
+            if (!_hasStartedRunning)
+            {
+                _runDirection = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+                _hasStartedRunning = true;
+            }
+            _animator.SetBool(BOOL_RUNNING_NAME, true);
+        }
+        private void RunningMovement()
+        {
+            float fixedDeltaTime = Time.fixedDeltaTime;
+                Vector3 nextPosition = _rigidbody.position + _runDirection * RunningSpeed * fixedDeltaTime;
+                Vector3 groundSamplePosition = new Vector3(nextPosition.x, _lastGroundHeight, nextPosition.z);
+
+                NavMeshHit groundHit;
+                if (NavMesh.SamplePosition(groundSamplePosition, out groundHit, GROUND_SAMPLE_DISTANCE, NavMesh.AllAreas)
+                    && (new Vector2(groundHit.position.x - nextPosition.x, groundHit.position.z - nextPosition.z).sqrMagnitude
+                        <= GROUND_HORIZONTAL_TOLERANCE * GROUND_HORIZONTAL_TOLERANCE))
+                {
+                    nextPosition.y = groundHit.position.y + _groundHeightOffset;
+                    _lastGroundHeight = groundHit.position.y;
+                    _verticalVelocity = 0f;
+                    _fallingTime = 0f;
+                }
+                else
+                {
+                    _verticalVelocity += Physics.gravity.y * FALL_GRAVITY_MULTIPLIER * fixedDeltaTime;
+                    nextPosition.y += _verticalVelocity * fixedDeltaTime;
+                    _fallingTime += fixedDeltaTime;
+                    if (_fallingTime >= FALLING_TIME_UNTIL_FLYING)
+                    {
+                        _isFlying = true;
+                        _isRunning = false;
+                        _hasStartedRunning = false;
+                        _animator.SetBool(BOOL_RUNNING_NAME, false);
+                        nextPosition.x = _rigidbody.position.x;
+                        nextPosition.z = _rigidbody.position.z;
+                    }
+                }
+
+                _rigidbody.MovePosition(nextPosition);
+        }
+        public void FlyToStartingPoint()
+        {
+            if (!_isFlying)
+            {
+                return;
+            }
+
+            if (_flightPhase == FlightPhase.None)
+            {
+                Vector3 directionToStart = _originalPosition - _rigidbody.position;
+                directionToStart.y = 0f;
+                if (directionToStart.sqrMagnitude > 0.0001f)
+                {
+                    _rigidbody.rotation = Quaternion.LookRotation(directionToStart, Vector3.up);
+                }
+
+                _flightTargetHeight = Mathf.Max(_rigidbody.position.y, _originalPosition.y) + FLIGHT_HEIGHT;
+                _flightPhase = FlightPhase.Ascending;
+            }
+
+            if (!_animator.GetBool(BOOL_FLYING_NAME))
+            {
+                _animator.SetBool(BOOL_FLYING_NAME, true);
             }
         }
-        public void FlyToSelectedPoint()
+        private void UpdateFlight()
         {
-            
+            float fixedDeltaTime = Time.fixedDeltaTime;
+            float movementStep = FlyingSpeed * fixedDeltaTime;
+            Vector3 nextPosition = _rigidbody.position;
+
+            switch (_flightPhase)
+            {
+                case FlightPhase.Ascending:
+                    nextPosition.y = Mathf.MoveTowards(nextPosition.y, _flightTargetHeight, movementStep);
+                    if (Mathf.Approximately(nextPosition.y, _flightTargetHeight))
+                    {
+                        _flightPhase = FlightPhase.Horizontal;
+                    }
+                    break;
+
+                case FlightPhase.Horizontal:
+                    Vector3 horizontalTarget = new Vector3(_originalPosition.x, _flightTargetHeight, _originalPosition.z);
+                    nextPosition = Vector3.MoveTowards(nextPosition, horizontalTarget, movementStep);
+                    if ((horizontalTarget - nextPosition).sqrMagnitude <= 0.0001f)
+                    {
+                        nextPosition = horizontalTarget;
+                        _flightPhase = FlightPhase.RotatingToOriginal;
+                    }
+                    break;
+
+                case FlightPhase.RotatingToOriginal:
+                    Quaternion nextRotation = Quaternion.RotateTowards(
+                        _rigidbody.rotation,
+                        _originalRotation,
+                        FLYING_ROTATION_SPEED * fixedDeltaTime);
+                    _rigidbody.MoveRotation(nextRotation);
+                    if (Quaternion.Angle(nextRotation, _originalRotation) <= 0.1f)
+                    {
+                        _rigidbody.MoveRotation(_originalRotation);
+                        _flightPhase = FlightPhase.Descending;
+                    }
+                    return;
+
+                case FlightPhase.Descending:
+                    nextPosition.y = Mathf.MoveTowards(nextPosition.y, _originalPosition.y, movementStep);
+                    if (Mathf.Approximately(nextPosition.y, _originalPosition.y))
+                    {
+                        FinishFlight();
+                        return;
+                    }
+                    break;
+            }
+
+            _rigidbody.MovePosition(nextPosition);
+        }
+
+        private void FinishFlight()
+        {
+            _rigidbody.position = _originalPosition;
+            _rigidbody.rotation = _originalRotation;
+            _isFlying = false;
+            _isRunning = false;
+            _isWarning = false;
+            _isJumping = false;
+            _isLayingEgg = false;
+            _isIdle = true;
+            _hasStartedRunning = false;
+            _flightPhase = FlightPhase.None;
+            _fallingTime = 0f;
+            _verticalVelocity = 0f;
+            _currentIdleTime = 0f;
+
+            _animator.SetBool(BOOL_RUNNING_NAME, false);
+            _animator.SetBool(BOOL_FLYING_NAME, false);
+            _animator.SetBool(BOOL_WARNING_NAME, false);
+            _animator.SetBool(BOOL_JUMPING_NAME, false);
+            _animator.SetBool(BOOL_EGG_NAME, false);
         }
         public void OnPause()
         {
