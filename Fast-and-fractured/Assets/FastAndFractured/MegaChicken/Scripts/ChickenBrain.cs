@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using Utilities;
@@ -68,6 +70,7 @@ namespace FastAndFractured
         private const string BOOL_WARNING_NAME = "IsWarning";
         private const string BOOL_RUNNING_NAME = "IsRunning";
         private const string BOOL_FLYING_NAME = "IsFlying";
+        private const string CHARACTER_TAG = "Characters";
         private const float ROTATION_SPEED = 90f;
         private const float ROTATION_COMPLETION_ANGLE = 0.1f;
         private const float GROUND_SAMPLE_DISTANCE = 10f;
@@ -76,6 +79,10 @@ namespace FastAndFractured
         private const float FALLING_TIME_UNTIL_FLYING = 4f;
         private const float FLIGHT_HEIGHT = 100f;
         private const float FLYING_ROTATION_SPEED = 180f;
+        [Header("Push related")]
+        [SerializeField] private float applyForceYOffset = 1f;
+        [SerializeField] private ForceMode forceMode = ForceMode.Force;
+        [SerializeField, Range(0f, 100f)] private float forceMultiplier = 50f;
 
         void OnEnable()
         {
@@ -128,6 +135,59 @@ namespace FastAndFractured
                 RunningMovement();
             }
 
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            if (!_isRunning || collision.contactCount == 0)
+            {
+                return;
+            }
+
+            GameObject hitObject = collision.gameObject;
+            PhysicsBehaviour otherPhysicsBehaviour = hitObject.GetComponentInParent<PhysicsBehaviour>();
+            if (otherPhysicsBehaviour == null
+                || (!hitObject.CompareTag(CHARACTER_TAG) && !otherPhysicsBehaviour.transform.root.CompareTag(CHARACTER_TAG)))
+            {
+                return;
+            }
+
+            PushCharacter(collision, otherPhysicsBehaviour);
+        }
+
+        private void PushCharacter(Collision collision, PhysicsBehaviour otherPhysicsBehaviour)
+        {
+            if (otherPhysicsBehaviour.CarImpactHandler.CheckForModifiedCarState() == ModifiedCarState.JOSEFINO_INVULNERABLE)
+            {
+                otherPhysicsBehaviour.CarImpactHandler.OnHasBeenPushed(otherPhysicsBehaviour);
+                return;
+            }
+
+            otherPhysicsBehaviour.CancelDash();
+            StatsController otherStats = otherPhysicsBehaviour.StatsController;
+            float otherCarEnduranceFactor = otherStats.Endurance / otherStats.MaxEndurance;
+            float otherCarWeight = otherStats.Weight;
+            float otherCarEnduranceImportance = otherStats.EnduranceImportanceWhenColliding;
+            float forceToApply = forceMultiplier * otherPhysicsBehaviour.CalculateForceToApplyToOtherCar(
+                otherCarEnduranceFactor,
+                otherCarWeight,
+                otherCarEnduranceImportance);
+
+            ContactPoint contact = collision.GetContact(0);
+            Vector3 direction = Vector3.ProjectOnPlane(
+                otherPhysicsBehaviour.transform.position - _rigidbody.position,
+                Vector3.up);
+            if (direction.sqrMagnitude <= 0.0001f)
+            {
+                direction = _runDirection;
+            }
+            direction = (direction.normalized + Vector3.up * applyForceYOffset).normalized;
+
+            if (!otherPhysicsBehaviour.HasBeenPushed)
+            {
+                otherPhysicsBehaviour.ApplyForce(direction, contact.point, forceToApply, forceMode);
+                otherPhysicsBehaviour.CarImpactHandler.OnHasBeenPushed(otherPhysicsBehaviour);
+            }
         }
 
         
