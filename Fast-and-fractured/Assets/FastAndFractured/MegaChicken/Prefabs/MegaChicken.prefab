@@ -830,12 +830,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   cooldownTime: 10
   chanceOfEgg: 0.6
+  chanceOfJump: 0.3
+  chanceOfWarning: 0.1
   pooltypeMegaChickenEgg: 14
   eggSpawnPoints:
   - {fileID: 2327568385523770329}
   - {fileID: 603434186701030880}
   - {fileID: 7027628864346752773}
   - {fileID: 5362898665169108156}
+  particleSystem: {fileID: 6927108315659449623}
 --- !u!114 &-254438704354653617
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -881,10 +884,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6393109096418445726}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}

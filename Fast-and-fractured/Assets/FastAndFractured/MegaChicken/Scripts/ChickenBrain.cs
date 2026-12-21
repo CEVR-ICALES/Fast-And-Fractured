@@ -26,6 +26,7 @@ namespace FastAndFractured
         [SerializeField, Range(0f, 1f)] private float chanceOfWarning = 0.1f;
         public Pooltype pooltypeMegaChickenEgg;
         public GameObject[] eggSpawnPoints;
+        public GameObject particleSystem;
         public Animator Animator { get => _animator; }
         private Animator _animator;
         private bool _isPaused = false;
@@ -58,6 +59,7 @@ namespace FastAndFractured
             _animator = GetComponent<Animator>();
             _originalPosition = transform.position;
             _originalRotation = transform.rotation;
+            particleSystem.SetActive(false);
         }
 
         void Update()
@@ -140,6 +142,7 @@ namespace FastAndFractured
         public void Jump()
         {
             _animator.SetBool(BOOL_JUMPING_NAME, true);
+            particleSystem.SetActive(true);
         }
         public void CheckIfJumpEnded()
         {
@@ -151,6 +154,7 @@ namespace FastAndFractured
                     _isJumping = false;
                     _isIdle = true;
                     _animator.SetBool(BOOL_JUMPING_NAME, false);
+                    particleSystem.SetActive(false);
                 }
             }
         }
