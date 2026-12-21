@@ -39,6 +39,8 @@ namespace FastAndFractured
         public Pooltype pooltypeMegaChickenEgg;
         public GameObject[] eggSpawnPoints;
         public GameObject particleSystem;
+        public GameObject decalChickenAss;
+        public GameObject decalChickenRun;
         public Animator Animator { get => _animator; }
         private Animator _animator;
         private bool _isPaused = false;
@@ -66,7 +68,8 @@ namespace FastAndFractured
         private const string BOOL_WARNING_NAME = "IsWarning";
         private const string BOOL_RUNNING_NAME = "IsRunning";
         private const string BOOL_FLYING_NAME = "IsFlying";
-        private const float ROTATION_SPEED = 1f;
+        private const float ROTATION_SPEED = 90f;
+        private const float ROTATION_COMPLETION_ANGLE = 0.1f;
         private const float GROUND_SAMPLE_DISTANCE = 10f;
         private const float GROUND_HORIZONTAL_TOLERANCE = 0.5f;
         private const float FALL_GRAVITY_MULTIPLIER = 4f;
@@ -86,6 +89,8 @@ namespace FastAndFractured
             _originalRotation = transform.rotation;
             particleSystem.SetActive(false);
             _lastGroundHeight = transform.position.y;
+            decalChickenAss.SetActive(false);
+            decalChickenRun.SetActive(false);
 
             NavMeshHit groundHit;
             if (NavMesh.SamplePosition(transform.position, out groundHit, GROUND_SAMPLE_DISTANCE, NavMesh.AllAreas))
@@ -149,10 +154,12 @@ namespace FastAndFractured
                 {
                     _isLayingEgg = true;
                     _hasEggBeenLayed = false;
+                    decalChickenAss.SetActive(true);
                 }
                 else if (rand < chanceOfEgg + chanceOfJump)
                 {
                     _isJumping = true;
+                    decalChickenAss.SetActive(true);
                 }else
                 {
                     _isWarning = true;
@@ -187,6 +194,7 @@ namespace FastAndFractured
                     _isLayingEgg = false;
                     _isIdle = true;
                     _animator.SetBool(BOOL_EGG_NAME, false);
+                    decalChickenAss.SetActive(false);
                 }
             }
         }
@@ -206,6 +214,7 @@ namespace FastAndFractured
                     _isIdle = true;
                     _animator.SetBool(BOOL_JUMPING_NAME, false);
                     particleSystem.SetActive(false);
+                    decalChickenAss.SetActive(false);
                 }
             }
         }
@@ -221,9 +230,14 @@ namespace FastAndFractured
                 SelectRandomRotationToRun();  
             }
             Quaternion targetRotation = Quaternion.Euler(0, randomRotation, 0);
-            if (transform.rotation != targetRotation)
+            transform.rotation = Quaternion.RotateTowards(
+                transform.rotation,
+                targetRotation,
+                ROTATION_SPEED * Time.deltaTime);
+            if (Quaternion.Angle(transform.rotation, targetRotation) <= ROTATION_COMPLETION_ANGLE)
             {
-                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, ROTATION_SPEED * Time.deltaTime);
+                transform.rotation = targetRotation;
+                decalChickenRun.SetActive(true);
             }
             _currentWarningTime += Time.deltaTime;
             if (_currentWarningTime >= WarningTime)
@@ -233,6 +247,7 @@ namespace FastAndFractured
                 _animator.SetBool(BOOL_WARNING_NAME, false);
                 _currentWarningTime = 0f;
                 randomRotation = 0f;
+                decalChickenRun.SetActive(false);
             } 
         }
         private void SelectRandomRotationToRun()
