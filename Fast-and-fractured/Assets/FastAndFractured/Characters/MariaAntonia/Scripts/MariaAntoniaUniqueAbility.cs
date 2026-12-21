@@ -118,6 +118,7 @@ namespace FastAndFractured
         private void OnDisable()
         {
             StopAbilityAudio();
+            HairMaterial.SetFloat(MATERIAL_EMISSIVE, _originalExposureWeight);
         }
 
         public override bool ActivateAbility()

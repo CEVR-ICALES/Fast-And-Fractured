@@ -86,8 +86,12 @@ namespace FastAndFractured
         public float MineShootAngle { get => charDataSO.MineShootAngle; }
         public float MineShootRange { get => charDataSO.MineShootRange; }
 
-        //Physics
+        [Header("Physics")]
+        [SerializeField]
+        private float currentWeight;
         public float Weight { get => charDataSO.Weight; }
+        [SerializeField]
+        public float currentBaseForce;
         public float BaseForce { get => charDataSO.BaseForce; }
         public float FrontalHitAnlgeThreshold { get => charDataSO.FrontalHitAnlgeThreshold; }
         public float EnduranceImportanceWhenColliding { get => charDataSO.EnduranceImportanceWhenColliding; }
@@ -188,6 +192,9 @@ namespace FastAndFractured
             //Damage
             currentNormalShootDMG = charDataSO.NormalShootDMG;
             currentPushShootForce = charDataSO.PushShootFORCE;
+            //Physics
+            currentWeight = charDataSO.Weight;
+            currentBaseForce = charDataSO.BaseForce;
             //Cooldowns
             currentCooldownSpeed = charDataSO.CooldownSpeed;
         }
@@ -466,6 +473,12 @@ namespace FastAndFractured
                 case Stats.PUSH_FORCE:
                     //Needs implementation
                     currentPushShootForce = ModCharStat(currentPushShootForce, mod, 0, float.MaxValue, isProduct, false);
+                    return true;
+                case Stats.WEIGHT:
+                    currentWeight = ModCharStat(currentWeight, mod, 0, float.MaxValue, isProduct, false);
+                    return true;
+                case Stats.BASE_FORCE:
+                    currentBaseForce = ModCharStat(currentBaseForce, mod, 0, float.MaxValue,isProduct,false);
                     return true;
                 case Stats.COOLDOWN_SPEED:
                     currentCooldownSpeed = ModCharStat(currentCooldownSpeed, mod, 0, 10, isProduct, true);
