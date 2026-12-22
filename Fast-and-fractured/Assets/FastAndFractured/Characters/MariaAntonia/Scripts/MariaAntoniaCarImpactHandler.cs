@@ -8,8 +8,6 @@ namespace FastAndFractured
 
         private MariaAntoniaUniqueAbility _uniqueAbilityController;
 
-        private float forceMod = 1.3f; // testing value
-
         private void Awake()
         {
             _uniqueAbilityController = gameObject.GetComponent<MariaAntoniaUniqueAbility>();
@@ -22,20 +20,18 @@ namespace FastAndFractured
 
         public override void OnHasPushedOtherCar(PhysicsBehaviour carPhysicsBehaviour)
         {
-            base.OnHasPushedOtherCar(carPhysicsBehaviour);
-            
-            _uniqueAbilityController.ConsumeCroquette();
+            if (_uniqueAbilityController.IsAbilityActive)
+            {
+                _uniqueAbilityController.ConsumeCroquette();
+            }
         }
 
-
-        public override float ApplyModifierToPushForceAsAttacker(float forceToApply, ModifiedCarState otherCarModifiedState, bool isFrontalHit, bool isOtherCarDahsing)
+        public override void OnHasBeenPushed(PhysicsBehaviour carPhysicsBehaviour)
         {
-            if(_uniqueAbilityController.IsAbilityActive)
+            if (_uniqueAbilityController.IsAbilityActive)
             {
-                return forceToApply * forceMod;
+                _uniqueAbilityController.ConsumeCroquette();
             }
-
-            return forceToApply;
         }
     }
 }

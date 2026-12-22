@@ -137,7 +137,6 @@ namespace FastAndFractured
             if (otherComponentPhysicsBehaviours != null)
             {
                  CancelDash();
-                otherComponentPhysicsBehaviours.CancelDash();
                 if (otherComponentPhysicsBehaviours.HasBeenPushed)
                     return;
                 
@@ -154,15 +153,16 @@ namespace FastAndFractured
                 // conditionals
                 ModifiedCarState carModifiedState = _carImpactHandler.CheckForModifiedCarState();
                 ModifiedCarState otherCarModifiedState = otherComponentPhysicsBehaviours.CarImpactHandler.CheckForModifiedCarState();
-                bool isFrontalHit = Vector3.Angle(transform.forward, -collision.gameObject.transform.forward) <= statsController.FrontalHitAnlgeThreshold;
                 bool isOtherCarDashing = otherComponentPhysicsBehaviours.IsCurrentlyDashing;
                 bool isTheOneToPush = true;
+                bool isFrontalHit = Vector3.Angle(transform.forward, -collision.gameObject.transform.forward) <= statsController.FrontalHitAnlgeThreshold;
 
                 float forceToApply = 0f;
 
                 if(isOtherCarDashing)
                 {
-                    if(isFrontalHit)
+                    otherComponentPhysicsBehaviours.CancelDash();
+                    if (isFrontalHit)
                     {
                         if(DecideIfWinsFrontalCollision(otherCarEnduranceFactor, otherCarWeight, otherCarEnduranceImportance, Rb.linearVelocity.magnitude))
                         {
@@ -346,7 +346,9 @@ namespace FastAndFractured
         private float CalculateForceToApplyToOtherCarWhenFrontalCollision(float oCarEnduranceFactor, float oCarWeight, float oCarEnduranceImportance)
         {
             float force = CalculateForceToApplyToOtherCar(oCarEnduranceFactor, oCarWeight, oCarEnduranceImportance);
+
             // TO DO decide how we want this to behave (stronger push for the one who looses, more equitative approach¿?)
+
             return force;
         }
 

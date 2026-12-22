@@ -4,6 +4,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using Utilities;
 using Utilities.Audio;
+using DG.Tweening;
 
 namespace FastAndFractured
 {
@@ -15,7 +16,16 @@ namespace FastAndFractured
         public float cooldownReductionMultiplier;
 
         [Tooltip("Multiplier to increase the stats (example: 1.2 increases the stats by 20%)")]
-        public float statBoostMultiplier;
+        public float speedBoostMultiplier;
+
+        [Tooltip("Multiplier to increase the stats (example: 1.2 increases the stats by 20%)")]
+        public float accelerationBoostMultiplier;
+
+        [Tooltip("Multiplier to increase the stats (example: 1.2 increases the stats by 20%)")]
+        public float baseForceBoostMultiplier;
+
+        [Tooltip("Multiplier to increase the stats (example: 1.2 increases the stats by 20%)")]
+        public float weightBoostMultiplier;
 
         [Tooltip("Unique ability duration in seconds")]
         public float uniqueAbilityDuration;
@@ -48,7 +58,8 @@ namespace FastAndFractured
         [SerializeField] private GameObject vfxParent;
 
         [Tooltip("The material which will have its emissive texture modified")]
-        [SerializeField] private Material hairMaterial;
+        public Material HairMaterial;
+
 
         // Store the original Exposure Weight value
         private float _originalExposureWeight;
@@ -56,13 +67,23 @@ namespace FastAndFractured
         // Value to set when the ultimate ability is active
         private float _activeExposureWeight = 0f;
 
+        [SerializeField]
+        private float exposureTime = 1f;
+
         public GameObject croquettePrefab;
+
+        [SerializeField]
+        private float finalCroqueteScale = 5f;
+        [SerializeField]
+        private float croqueteScaleTime = 1f;
+        [SerializeField]
+        private float croqueteDestroyTime = 0.7f;
 
         public EventReference ssjUltiReference;
 
         [SerializeField] private StatsController mariaAntoniaStatsController;
 
-        private ITimer _timer;
+        private ITimer _endAbilityTimer;
         private IAudioVoice _abilitySound;
 
         private List<GameObject> _croquetteList = new List<GameObject>();
@@ -81,8 +102,8 @@ namespace FastAndFractured
             {
                 mariaAntoniaStatsController = GetComponent<StatsController>();
             }
-            if (hairMaterial != null)
-                _originalExposureWeight = hairMaterial.GetFloat(MATERIAL_EMISSIVE);
+            if (HairMaterial != null)
+                _originalExposureWeight = HairMaterial.GetFloat(MATERIAL_EMISSIVE);
                 
             StartCooldown();
         }
@@ -97,6 +118,7 @@ namespace FastAndFractured
         private void OnDisable()
         {
             StopAbilityAudio();
+            HairMaterial.SetFloat(MATERIAL_EMISSIVE, _originalExposureWeight);
         }
 
         public override bool ActivateAbility()
@@ -113,31 +135,43 @@ namespace FastAndFractured
                 return false;
             }
 
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.COOLDOWN_SPEED, cooldownReductionMultiplier, uniqueAbilityDuration);
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.MAX_SPEED, statBoostMultiplier, uniqueAbilityDuration);
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.ACCELERATION, statBoostMultiplier, uniqueAbilityDuration);
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.NORMAL_DAMAGE, statBoostMultiplier, uniqueAbilityDuration);
-            mariaAntoniaStatsController.TemporalProductStat(Enums.Stats.PUSH_FORCE, statBoostMultiplier, uniqueAbilityDuration);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.COOLDOWN_SPEED, cooldownReductionMultiplier); //I think is to op to reduce cooldowns too
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.MAX_SPEED, speedBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.ACCELERATION, speedBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.WEIGHT, weightBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.BASE_FORCE, baseForceBoostMultiplier);
 
             GenerateCroquettes(numberOfCroquettes);
             StartVFX();
             ActivateHairEmission(true); 
-            _timer = TimerSystem.Instance.CreateTimer(
+            _endAbilityTimer = TimerSystem.Instance.CreateTimer(
                 duration: uniqueAbilityDuration,
                 onTimerDecreaseComplete: () =>
                 {
-                    StopVFX();
-                    ActivateHairEmission(false);
-                    GameplayAudio.Stop(ref _abilitySound);
                     EndAbilityEffects();
-                    ClearCroquettes();
                 });
             return true;
+        }
+
+        protected override void EndAbilityEffects()
+        {
+            base.EndAbilityEffects();
+
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.COOLDOWN_SPEED, 1/cooldownReductionMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.MAX_SPEED, 1/speedBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.ACCELERATION, 1/speedBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.WEIGHT, 1 / weightBoostMultiplier);
+            mariaAntoniaStatsController.ProductCharStats(Enums.Stats.BASE_FORCE, 1 / baseForceBoostMultiplier);
+            StopVFX();
+            ActivateHairEmission(false);
+            GameplayAudio.Stop(ref _abilitySound);
+            ClearCroquettes();
         }
 
         private void OnDestroy()
         {
             GameplayAudio.Stop(ref _abilitySound);
+            HairMaterial.SetFloat(MATERIAL_EMISSIVE, _originalExposureWeight);
         }
 
         #region Croquette Methods
@@ -155,6 +189,8 @@ namespace FastAndFractured
                 _croquetteAngleList.Add(angle);
                 Vector3 position = CalculateCroquettePosition(angle, 0);
                 GameObject croquette = Instantiate(croquettePrefab, position, Quaternion.identity);
+                Vector3 finalScale = croquette.transform.localScale * finalCroqueteScale;
+                croquette.transform.DOScale(finalCroqueteScale, croqueteScaleTime);
                 croquette.transform.parent = orbitCenter;
                 _croquetteList.Add(croquette);
             }
@@ -197,7 +233,13 @@ namespace FastAndFractured
                 GameObject croquette = _croquetteList[0];
                 _croquetteList.RemoveAt(0);
                 _croquetteAngleList.RemoveAt(0);
-                Destroy(croquette);
+                KillCroquette(croquette);
+                if(_croquetteList.Count == 0)
+                {
+                    _endAbilityTimer.StopTimer();
+                    _endAbilityTimer = null;
+                    EndAbilityEffects();
+                }
             }
         }
 
@@ -208,10 +250,17 @@ namespace FastAndFractured
         {
             foreach (var croquette in _croquetteList)
             {
-                Destroy(croquette);
+                KillCroquette(croquette);
             }
             _croquetteList.Clear();
             _croquetteAngleList.Clear();
+        }
+
+        private void KillCroquette(GameObject croquette)
+        {
+            croquette.GetComponentInChildren<ParticleSystem>().Play();
+            croquette.transform.GetChild(0).gameObject.SetActive(false);
+            Destroy(croquette, croqueteDestroyTime);
         }
 
         /// <summary>
@@ -270,16 +319,16 @@ namespace FastAndFractured
         /// </summary>
         private void ActivateHairEmission(bool isActive)
         {
-            if (hairMaterial != null)
+            if (HairMaterial != null)
             {
                 if (isActive)
                 {
-                    hairMaterial.SetFloat(MATERIAL_EMISSIVE, _activeExposureWeight);
+                    HairMaterial.DOFloat(_activeExposureWeight, MATERIAL_EMISSIVE,exposureTime);
                     DynamicGI.UpdateEnvironment();
                 }
                 else
                 {
-                    hairMaterial.SetFloat(MATERIAL_EMISSIVE, _originalExposureWeight);
+                    HairMaterial.DOFloat(_originalExposureWeight, MATERIAL_EMISSIVE, exposureTime);
                     DynamicGI.UpdateEnvironment();
                 }
             }

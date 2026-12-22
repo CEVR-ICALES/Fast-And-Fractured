@@ -21,6 +21,7 @@ namespace FastAndFractured
 
 
         private Vector3 _aimDirection;
+        private Vector3 _userSpeedVector;
         private Ray _primaryRay;
         private Ray _groundRay;
         private RaycastHit _primaryHit;
@@ -38,7 +39,9 @@ namespace FastAndFractured
         {
             if (base.ActivateAbility())
             {
-                _aimDirection = shootingHandle.CurrentShootDirection + physicsBehaviour.Rb.linearVelocity ;
+                Vector3 shootingDirectionWithoutYComponent = new Vector3(shootingHandle.CurrentShootDirection.x,0,shootingHandle.CurrentShootDirection.z);
+                _userSpeedVector = new Vector3(physicsBehaviour.Rb.linearVelocity.x,0,physicsBehaviour.Rb.linearVelocity.z);
+                _aimDirection = shootingDirectionWithoutYComponent;
                 // remove vertical component while maintaining direction relative to car
                 _aimDirection = Vector3.ProjectOnPlane(_aimDirection, Vector3.up).normalized;
                 CalculateLandingPoint();
@@ -53,11 +56,13 @@ namespace FastAndFractured
             EndAbilityEffects();
             landPoint.y = landPoint.y + landPointYOffset;
             GameObject uniqueAbility = Instantiate(chickenPrefab, uniqueAbilityShootPoint.position, Quaternion.LookRotation(_aimDirection));
-            uniqueAbility.GetComponent<McChicken>().InitializeChicken(landPoint, _aimDirection);
-            uniqueAbility.GetComponent<McChicken>().Creator = physicsBehaviour.gameObject;
+
+            McChicken uniqueAbilityBehaviour = uniqueAbility.GetComponent<McChicken>();
+            uniqueAbilityBehaviour.InitializeChicken(landPoint, _aimDirection);
+            uniqueAbilityBehaviour.Creator = physicsBehaviour.gameObject;
             _durationTimer = TimerSystem.Instance.CreateTimer(abilityData.Duration, TimerDirection.INCREASE, () =>
             {
-                DestroyUniqueAbility(uniqueAbility);
+                DestroyUniqueAbility(uniqueAbilityBehaviour);
             });
 
         }
@@ -68,10 +73,10 @@ namespace FastAndFractured
             StopCooldown();
         }
 
-        private void DestroyUniqueAbility(GameObject uniqueAbility)
+        private void DestroyUniqueAbility(McChicken uniqueAbilityBehaviour)
         {
             StopCooldown(); 
-            Destroy(uniqueAbility);
+            uniqueAbilityBehaviour.KillMcChicken();
         }
 
         #region Calculate Landing Ppint
@@ -80,7 +85,7 @@ namespace FastAndFractured
             _primaryRay.origin = uniqueAbilityShootPoint.position;
             _primaryRay.direction = _aimDirection;
 
-            bool hitObstacle = Physics.Raycast(_primaryRay, out _primaryHit, rayCastDistance, obstacleLayerMask);
+            bool hitObstacle = Physics.Raycast(_primaryRay, out _primaryHit, rayCastDistance + _userSpeedVector.magnitude, obstacleLayerMask);
 
             Vector3 checkPoint = hitObstacle ? _primaryHit.point : _primaryRay.GetPoint(rayCastDistance);
 

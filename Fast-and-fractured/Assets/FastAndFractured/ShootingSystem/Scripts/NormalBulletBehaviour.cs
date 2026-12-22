@@ -11,7 +11,7 @@ namespace FastAndFractured
         public Collider IgnoreCollider { set => _ignoreCollider = value; }
         private Collider _ignoreCollider;
         private bool _callForDestroy = true;
-        private const float SPEED_REDUCTION_MULTIPLIER = 0.8f;
+        private const float SPEED_REDUCTION_MULTIPLIER = 0.5f;
         private const float DISABLED_COLLIDER_DURATION = 0.1f;
         private const string LAYER_SHIELD = "Shield";
         public override void InitBulletTrayectory()

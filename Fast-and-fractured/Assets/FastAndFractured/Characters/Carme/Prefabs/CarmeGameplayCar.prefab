@@ -9415,7 +9415,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3352713489937622652, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
       propertyPath: OverrideMaxDistance
-      value: 55
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 3352713489937622652, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
+      propertyPath: OverrideMinDistance
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 3352713489937622652, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
       propertyPath: EventReference.Guid.Data1
@@ -10095,6 +10099,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5570406966506803950, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6946133219505250011}
+    - targetCorrespondingSourceObject: {fileID: 5570406966506803950, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2092062241414445731}
   m_SourcePrefab: {fileID: 100100000, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
 --- !u!4 &1535308796345475203 stripped
 Transform:
@@ -10137,6 +10144,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8180528592001716854, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
   m_PrefabInstance: {fileID: 4591979289224938860}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5931190908644532942 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7923571590346614690, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
+  m_PrefabInstance: {fileID: 4591979289224938860}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0184fff6e3daa1458ad7afdf7735ce4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &6507358513355951286 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7347399327733909978, guid: c0082cd8ad96a0c408d8c1791c398cf2, type: 3}
@@ -10194,7 +10212,7 @@ MonoBehaviour:
   chickenPrefab: {fileID: 515776347792994909, guid: 49820f362f1e3dc468736ce934576f58, type: 3}
   uniqueAbilityShootPoint: {fileID: 1988297944522183032}
   physicsBehaviour: {fileID: 8142885279693097499}
-  rayCastDistance: 15
+  rayCastDistance: 40
   obstacleLayerMask:
     serializedVersion: 2
     m_Bits: 1025
@@ -10203,7 +10221,7 @@ MonoBehaviour:
     m_Bits: 8
   groundCheckDistance: 10
   landPointYOffset: 6
-  drawDebugLines: 1
+  drawDebugLines: 0
   shootingHandle: {fileID: 4055523234460972825}
 --- !u!114 &1105756456413416479
 MonoBehaviour:
@@ -10238,6 +10256,21 @@ MonoBehaviour:
   firstReactionDuration: 0.7
   returnReactionDuration: 0.8
   impactReturnSmoothing: 8
+--- !u!114 &2092062241414445731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8284357542529456002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fe1a26d81dd50e428261ef8292a1e9a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UniqueCarmeComponent
+  goldenMCChickenPrefab: {fileID: 8942294977413772942, guid: eccd6e98f0912854fa904d9274cf2f89, type: 3}
+  carmeUniqueAbility: {fileID: 3384570736318612827}
+  pushShootHandle: {fileID: 5931190908644532942}
 --- !u!1001 &5012614545239056218
 PrefabInstance:
   m_ObjectHideFlags: 0

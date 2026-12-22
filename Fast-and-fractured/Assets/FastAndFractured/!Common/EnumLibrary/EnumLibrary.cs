@@ -91,6 +91,7 @@ namespace Enums
         DESCENDING_TOMATO,
         NORMAL_BULLET_EGG,
         PUSH_BULLET_CHICKEN,
+        PUSH_BULLET_GOLDENCHICKEN,
         NORMAL_BULLET_GOLF,
         PUSH_BULLET_GOLF,
         NORMAL_BULLET_TOMATO,
@@ -148,7 +149,9 @@ namespace Enums
         NORMAL_DAMAGE,
         PUSH_FORCE,
         COOLDOWN_SPEED,
-        MAX_SPEED_MULTIPLIER
+        MAX_SPEED_MULTIPLIER,
+        BASE_FORCE,
+        WEIGHT,
     }
 
     public enum TimerDirection
