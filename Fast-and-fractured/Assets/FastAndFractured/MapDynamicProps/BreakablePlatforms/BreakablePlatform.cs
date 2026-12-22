@@ -54,16 +54,19 @@ public class BreakablePlatform : MonoBehaviour
             {
                     breakTimeTimer = TimerSystem.Instance.CreateTimer(breakTime, onTimerDecreaseUpdate:(float time)=> 
                     {
-                        if (other.GetComponent<StatsController>())
+                        if (other != null)
                         {
-                            if (crackAudioTimer == null)
+                            if (other.GetComponent<StatsController>())
                             {
-                               crackAudioTimer = TimerSystem.Instance.CreateTimer(CRACK_AUDIO_DELAY, onTimerDecreaseComplete: () =>
+                                if (crackAudioTimer == null)
                                 {
-                                    if (!FishNet.InstanceFinder.IsServerStarted && !FishNet.InstanceFinder.IsClientStarted)
-                                        GameplayAudio.Play(GameAudioCues.CommonPlatformCrack, transform.position);
-                                    crackAudioTimer = null;
-                                });
+                                    crackAudioTimer = TimerSystem.Instance.CreateTimer(CRACK_AUDIO_DELAY, onTimerDecreaseComplete: () =>
+                                     {
+                                         if (!FishNet.InstanceFinder.IsServerStarted && !FishNet.InstanceFinder.IsClientStarted)
+                                             GameplayAudio.Play(GameAudioCues.CommonPlatformCrack, transform.position);
+                                         crackAudioTimer = null;
+                                     });
+                                }
                             }
                         }
                     }, onTimerDecreaseComplete: () =>
