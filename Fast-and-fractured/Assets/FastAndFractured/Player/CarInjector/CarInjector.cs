@@ -93,7 +93,7 @@ public class CarInjector : MonoBehaviour
         return injectedCar;
     }
 
-    public virtual GameObject Install(GameObject prefabToInstall, string nameCode, CharacterDataProvider characterDataProvider)
+    public virtual GameObject Install(GameObject prefabToInstall, string nameCode, CharacterDataProvider characterDataProvider, bool isEnemyAI)
     {
         if (prefabToInstall != null)
         {
@@ -102,7 +102,7 @@ public class CarInjector : MonoBehaviour
         //TODO optimize this if posible
         var injectedCar = Instantiate(prefab, spawnPoint.transform.position, spawnPoint.transform.rotation, transform);
 
-        characterDataProvider.ApplyCustomization(nameCode, injectedCar);
+        characterDataProvider.ApplyCustomization(nameCode, injectedCar, isEnemyAI);
 
         var controllers = GetComponentsInChildren<Controller>();
         var positionConstraints = transform.GetComponentsInChildren<IConstraint>();

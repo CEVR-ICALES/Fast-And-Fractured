@@ -1016,7 +1016,7 @@ namespace FastAndFractured.Multiplayer
                         vehicleLocalPosition,
                         vehicleLocalRotation);
 
-                    ApplyReplicatedCustomization(aiVehicleGO, skinNameCodeByCar, null);
+                    ApplyReplicatedCustomization(aiVehicleGO, skinNameCodeByCar, PlayerCustomization.AppliedLoadoutOf(aiVehicleGO));
                 }
                 else
                 {

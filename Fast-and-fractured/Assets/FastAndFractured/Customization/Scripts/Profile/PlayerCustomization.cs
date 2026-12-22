@@ -53,6 +53,12 @@ namespace FastAndFractured.Customization
 
         public static string SelectedCode(string character) => CharacterCode.Of(character, Presets.SelectedIndex(character));
 
+        public static string AppliedLoadoutOf(GameObject model)
+        {
+            CustomizationRig rig = model != null ? model.GetComponentInChildren<CustomizationRig>(true) : null;
+            return rig != null && rig.Applied != null ? LoadoutCode.Write(rig.Applied) : null;
+        }
+
         public static CustomizationPreset Sanitized(string character, string loadout) =>
             Presets.Sanitize(character, LoadoutCode.Read(loadout), false);
 

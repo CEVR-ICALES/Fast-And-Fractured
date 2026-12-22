@@ -28,7 +28,11 @@ namespace FastAndFractured
             return null;
         }
 
-        public void ApplyCustomization(string nameCode, GameObject instantiatedCar) => PlayerCustomization.ApplyTo(instantiatedCar, nameCode);
+        public void ApplyCustomization(string nameCode, GameObject instantiatedCar, bool isEnemyAI)
+        {
+            if (isEnemyAI) PlayerCustomization.ApplyTo(instantiatedCar, EnemyAICustomization.For(CharacterCode.CharacterOf(nameCode)));
+            else PlayerCustomization.ApplyTo(instantiatedCar, nameCode);
+        }
 
         public List<string> CreateAllPossibleCharacterNameCodes(Dictionary<string, int> characterSelectedLimitTracker)
         {
