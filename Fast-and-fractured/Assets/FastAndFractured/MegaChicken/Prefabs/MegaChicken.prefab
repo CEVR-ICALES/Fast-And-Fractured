@@ -94,6 +94,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1944097874620795871}
   - component: {fileID: 668987709405145062}
+  - component: {fileID: 1584835262645568755}
+  - component: {fileID: 8069677336258856117}
   m_Layer: 20
   m_Name: GameObject
   m_TagString: Untagged
@@ -137,6 +139,39 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.23309554, y: 0.8941018, z: 0.55435085}
   m_Center: {x: -0.016872004, y: 0.3152678, z: -0.0062103476}
+--- !u!114 &1584835262645568755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363536443828729742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fd3625d425d96349b0ca969bc638f04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FastAndFractured.ChickenKillWhenLanding
+--- !u!65 &8069677336258856117
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363536443828729742}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.38, y: 0.8941018, z: 0.5543509}
+  m_Center: {x: -0.016872004, y: 0.3152678, z: -0.0062103476}
 --- !u!1 &2327568385523770329
 GameObject:
   m_ObjectHideFlags: 0
@@ -178,6 +213,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2760135646755451326}
   - component: {fileID: 3097369431665419263}
+  - component: {fileID: 7530231538858077042}
+  - component: {fileID: 2506146089962990900}
   m_Layer: 20
   m_Name: GameObject
   m_TagString: Untagged
@@ -220,6 +257,39 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 0.23309554, y: 0.8941018, z: 0.55435085}
+  m_Center: {x: -0.016872004, y: 0.3152678, z: -0.0062103476}
+--- !u!114 &7530231538858077042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3856599656820990781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fd3625d425d96349b0ca969bc638f04, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FastAndFractured.ChickenKillWhenLanding
+--- !u!65 &2506146089962990900
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3856599656820990781}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.38, y: 0.8941018, z: 0.5543509}
   m_Center: {x: -0.016872004, y: 0.3152678, z: -0.0062103476}
 --- !u!1 &5362898665169108156
 GameObject:
@@ -1136,6 +1206,9 @@ MonoBehaviour:
   particleSystem: {fileID: 6927108315659449623}
   decalChickenAss: {fileID: 8153918640259193137}
   decalChickenRun: {fileID: 8234646552309080102}
+  applyForceYOffset: 1
+  forceMode: 0
+  forceMultiplier: 50
 --- !u!114 &-254438704354653617
 MonoBehaviour:
   m_ObjectHideFlags: 0
