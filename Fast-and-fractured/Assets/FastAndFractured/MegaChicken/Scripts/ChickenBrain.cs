@@ -59,7 +59,7 @@ namespace FastAndFractured
         private Vector3 _originalPosition;
         private Quaternion _originalRotation;
         private float _currentWarningTime = 0f;
-        private float randomRotation = 0f;
+        private float _randomRotation = 0f;
         private const int MAX_SPAWNING_EGGS_AT_ONCE = 4;
         private const float ANIMATION_TIME_UNTIL_CHANGE_TO_IDLE = 0.95f;
         private const float ANIMATION_TIME_UNTIL_LAYING_EGG = 0.5f;
@@ -285,11 +285,11 @@ namespace FastAndFractured
         }
         public void RotateWhileWarning()
         {
-            if (randomRotation == 0f)
+            if (_randomRotation == 0f)
             {
                 SelectRandomRotationToRun();  
             }
-            Quaternion targetRotation = Quaternion.Euler(0, randomRotation, 0);
+            Quaternion targetRotation = Quaternion.Euler(0, _randomRotation, 0);
             transform.rotation = Quaternion.RotateTowards(
                 transform.rotation,
                 targetRotation,
@@ -306,13 +306,13 @@ namespace FastAndFractured
                 _isRunning = true;
                 _animator.SetBool(BOOL_WARNING_NAME, false);
                 _currentWarningTime = 0f;
-                randomRotation = 0f;
+                _randomRotation = 0f;
                 decalChickenRun.SetActive(false);
             } 
         }
         private void SelectRandomRotationToRun()
         {
-            randomRotation = Random.Range(0f, 360f);
+            _randomRotation = Random.Range(0f, 360f);
         }
         public void RunToSelectedPoint()
         {
