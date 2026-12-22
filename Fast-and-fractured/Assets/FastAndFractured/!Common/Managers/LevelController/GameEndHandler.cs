@@ -1,3 +1,5 @@
+using FastAndFractured.Customization;
+using FastAndFractured.Progression;
 using UnityEngine;
 using UnityEngine.SceneManagement;  
 using Utilities;  
@@ -6,6 +8,8 @@ namespace FastAndFractured
 {
     public class GameEndHandler
     {
+        private const string SINGLE_PLAYER_MATCH_KEY = "SP|";
+
         private readonly GameEndData _gameEndDataSO;
 
         public GameEndHandler(GameEndData gameEndDataSO)
@@ -44,18 +48,20 @@ namespace FastAndFractured
                 totalDistanceText = distance.ToString() + LevelConstants.KILOMETERS_TEXT;
             }
 
+            PlayerProgression.Award? xpAward = AwardSinglePlayerXp(hasPlayerWon, playerStats);
+
             string playerCharacterNameCode = PlayerPrefs.GetString(selectedPlayerKeyInPrefs, "Pepe_0");  
-            GameObject finalAnimationPrefab = playerStats.GetFinalAnimation(playerCharacterNameCode, hasPlayerWon);
-            LevelUtilities.ParseCharacterNameCode(playerCharacterNameCode, out _, out int skin);
+            GameObject finalAnimationPrefab = playerStats.GetFinalAnimation(CustomizationSprites.KeyFor(playerCharacterNameCode), hasPlayerWon);
 
             if (_gameEndDataSO != null)
             {
+                _gameEndDataSO.xpAward = xpAward;
                 _gameEndDataSO.isWin = hasPlayerWon;
                 _gameEndDataSO.totalDamageDealt = playerStats.totalDamageDealt.ToString();
                 _gameEndDataSO.totalDamageTaken = playerStats.totalDamageTaken.ToString();
                 _gameEndDataSO.totalDistanceTraveled = totalDistanceText;
                 _gameEndDataSO.finalAnimation = finalAnimationPrefab; 
-                _gameEndDataSO.finalAnimationSkin = skin;
+                _gameEndDataSO.finalAnimationLoadout = PlayerCustomization.LoadoutOf(playerCharacterNameCode);
                 _gameEndDataSO.sceneBuildIndex = SceneManager.GetActiveScene().buildIndex;
                 _gameEndDataSO.killCount = playerStats.totalKills.ToString();
             }
@@ -77,6 +83,13 @@ namespace FastAndFractured
                     SceneManager.LoadScene(LevelConstants.MAIN_MENU_SCENE_BUILD_INDEX); 
                 }
             });
+        }
+
+        private static PlayerProgression.Award? AwardSinglePlayerXp(bool hasPlayerWon, StatsController playerStats)
+        {
+            int xp = ProgressionMath.SinglePlayerMatchXp(hasPlayerWon, playerStats.totalKills, Mathf.RoundToInt(playerStats.totalDamageDealt));
+            try { return PlayerProgression.AwardMatch(SINGLE_PLAYER_MATCH_KEY + System.DateTime.UtcNow.Ticks, xp); }
+            catch (System.Exception e) { Debug.LogException(e); return null; }
         }
     }
 }

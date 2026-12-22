@@ -17,6 +17,7 @@ namespace FastAndFractured.Progression
         private const int DAMAGE_PER_XP_STEP = 100;
         private const int XP_PER_100_DAMAGE = 10;
         private const int MAX_DAMAGE_XP = 100;
+        private const float SINGLE_PLAYER_XP_SCALE = 0.3f;
 
         /// <summary>XP needed to go from <paramref name="level"/> to the next one.</summary>
         public static int XpToNextLevel(int level) =>
@@ -53,9 +54,17 @@ namespace FastAndFractured.Progression
                 xp += Mathf.RoundToInt(XP_FOR_BEST_PLACEMENT * rank);
             }
             if (placement == 1) xp += XP_FOR_WINNING;
-            xp += Mathf.Max(0, kills) * XP_PER_KILL;
-            xp += Mathf.Min(MAX_DAMAGE_XP, Mathf.Max(0, damageDealt) / DAMAGE_PER_XP_STEP * XP_PER_100_DAMAGE);
-            return xp;
+            return xp + CombatXp(kills, damageDealt);
         }
+
+        public static int SinglePlayerMatchXp(bool won, int kills, int damageDealt)
+        {
+            int xp = XP_FOR_PLAYING + CombatXp(kills, damageDealt);
+            if (won) xp += XP_FOR_WINNING + XP_FOR_BEST_PLACEMENT;
+            return Mathf.RoundToInt(xp * SINGLE_PLAYER_XP_SCALE);
+        }
+
+        private static int CombatXp(int kills, int damageDealt) =>
+            Mathf.Max(0, kills) * XP_PER_KILL + Mathf.Min(MAX_DAMAGE_XP, Mathf.Max(0, damageDealt) / DAMAGE_PER_XP_STEP * XP_PER_100_DAMAGE);
     }
 }

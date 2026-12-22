@@ -1,4 +1,5 @@
 using Enums;
+using FastAndFractured.Customization;
 using UnityEngine;
 using System.Collections.Generic;
 using Utilities;
@@ -60,7 +61,7 @@ namespace FastAndFractured
             {
                 return;
             }
-            selectedPlayerHalfBody = selectedPlayer + "_HALFBODY";
+            selectedPlayerHalfBody = CustomizationSprites.KeyFor(selectedPlayer) + CustomizationSprites.HALF_BODY_SUFFIX;
             string splittedPlayer = selectedPlayer.Split('_')[0];
             selectedPlayerUA = splittedPlayer + "_UA";
             selectedPlayerPush = splittedPlayer + "_PUSH";

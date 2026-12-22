@@ -1,5 +1,6 @@
 using Assets.SimpleLocalization.Scripts;
 using Enums;
+using FastAndFractured.Customization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -74,13 +75,9 @@ namespace FastAndFractured.Progression
             var buttons = MenuUiKit.RowOf(column, "Buttons", 80f, 24f);
             buttons.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
             var back = MenuUiKit.Localized(MenuUiKit.Button(buttons, "", () => Go(ScreensType.MULTIPLAYER_HUB), _font, BACK_BUTTON_WIDTH, BACK_BUTTON_HEIGHT, MenuUiKit.ButtonDim), "MP.Back");
-            var accessories = MenuUiKit.Button(buttons, "", () =>
-            {
-                AccessoriesScreen.ReturnTo = ScreensType.PROGRESSION;
-                Go(ScreensType.ACCESSORIES);
-            }, _font, 360f);
+            var accessories = MenuUiKit.Button(buttons, "", () => CustomizationScreen.Open(ScreensType.PROGRESSION, SCREEN_TRANSITION_SECONDS), _font, 360f);
 
-            MenuUiKit.Localized(accessories, "MP.Hub.Accessories");
+            MenuUiKit.Localized(accessories, "Customization.Title");
 
             var screen = GetComponent<MenuScreen>();
             screen.backButton = back;
@@ -103,29 +100,23 @@ namespace FastAndFractured.Progression
                 _xp.text = LocalizationManager.Localize("MP.Progress.Xp", PlayerProgression.XpIntoLevel, PlayerProgression.XpForThisLevel);
             }
 
-            ProgressionReward next = null;
-            foreach (var reward in ProgressionRewards.Load().rewards)
-                if (reward != null && reward.level > level && (next == null || reward.level < next.level)) next = reward;
-            _next.text = next != null ? LocalizationManager.Localize("MP.Progress.NextRewardAt", next.level, next.displayName) : LocalizationManager.Localize("MP.Progress.AllUnlocked");
+            RewardTable rewards = RewardTable.Load();
+            int nextLevel = rewards.NextLevelAbove(level);
+            _next.text = nextLevel != RewardTable.NO_LEVEL
+                ? LocalizationManager.Localize("MP.Progress.NextRewardAt", nextLevel, CustomizationText.Summary(rewards.ItemsAt(nextLevel)))
+                : LocalizationManager.Localize("MP.Progress.AllUnlocked");
 
             MenuUiKit.Clear(_track);
-            foreach (var reward in ProgressionRewards.Load().rewards)
+            foreach (int rewardLevel in rewards.Levels())
             {
-                if (reward == null) continue;
-                bool unlocked = PlayerProgression.IsUnlocked(reward.id);
-                var row = MenuUiKit.RowOf(_track, reward.id, 56f);
+                bool unlocked = rewardLevel <= level;
+                var row = MenuUiKit.RowOf(_track, rewardLevel.ToString(), 56f);
                 MenuUiKit.Background(row, unlocked ? UNLOCKED_ROW_COLOR : MenuUiKit.Row);
-                MenuUiKit.Fixed(MenuUiKit.Text(row, LocalizationManager.Localize("MP.Room.Level", reward.level), ROW_FONT_SIZE, unlocked ? MenuUiKit.Good : MenuUiKit.Muted, TextAlignmentOptions.MidlineLeft, _font), 110f);
-                MenuUiKit.Flexible(MenuUiKit.Text(row, reward.displayName, ROW_FONT_SIZE, Color.white, TextAlignmentOptions.MidlineLeft, _font));
-                string what = reward.type == RewardType.Title ? TypeName(reward.type)
-                    : $"{TypeName(reward.type)} · {SlotName(reward.slot)}{(string.IsNullOrEmpty(reward.character) ? "" : " · " + reward.character)}";
-                MenuUiKit.Fixed(MenuUiKit.Text(row, what, SMALL_FONT_SIZE, MenuUiKit.Muted, TextAlignmentOptions.MidlineLeft, _font), 360f);
+                MenuUiKit.Fixed(MenuUiKit.Text(row, LocalizationManager.Localize("MP.Room.Level", rewardLevel), ROW_FONT_SIZE, unlocked ? MenuUiKit.Good : MenuUiKit.Muted, TextAlignmentOptions.MidlineLeft, _font), 110f);
+                MenuUiKit.Flexible(MenuUiKit.Text(row, CustomizationText.Summary(rewards.ItemsAt(rewardLevel)), ROW_FONT_SIZE, Color.white, TextAlignmentOptions.MidlineLeft, _font));
                 MenuUiKit.Fixed(MenuUiKit.Text(row, unlocked ? LocalizationManager.Localize("MP.Progress.Unlocked") : LocalizationManager.Localize("MP.Progress.Locked"), SMALL_FONT_SIZE, unlocked ? MenuUiKit.Good : MenuUiKit.Muted, TextAlignmentOptions.MidlineRight, _font), 150f);
             }
         }
-
-        public static string TypeName(RewardType type) => LocalizationManager.Localize("MP.Progress.Type." + type);
-        public static string SlotName(AccessorySlot slot) => LocalizationManager.Localize("MP.Progress.Slot." + slot);
 
         private static void Go(ScreensType screen)
         {

@@ -103,29 +103,6 @@ namespace FastAndFractured.Tests
             Assert.AreEqual(expected, UnlockAllSkinsShortcut.ShouldUnlock(enabled, hasScreen, screen));
         }
 
-        [Test]
-        public void UnlockingCoversEverySkinOfEveryCharacter()
-        {
-            var first = ScriptableObject.CreateInstance<CharacterMenuData>();
-            var second = ScriptableObject.CreateInstance<CharacterMenuData>();
-            var models = new[] { new GameObject("Pepe_0"), new GameObject("Pepe_1"), new GameObject("Carme_0"), new GameObject("Carme_3") };
-            try
-            {
-                first.Models = new[] { models[0], models[1], null };
-                second.Models = new[] { models[2], models[3] };
-
-                List<string> keys = CharacterSelectorManager.SkinKeys(new[] { first, null, second });
-
-                CollectionAssert.AreEqual(new[] { "Pepe_0", "Pepe_1", "Carme_0", "Carme_3" }, keys);
-            }
-            finally
-            {
-                foreach (var model in models) Object.DestroyImmediate(model);
-                Object.DestroyImmediate(first);
-                Object.DestroyImmediate(second);
-            }
-        }
-
         private sealed class MenuFixture : System.IDisposable
         {
             private static readonly ScreensType[] SCREENS = { ScreensType.PAUSE, ScreensType.SETTINGS, ScreensType.HOW_TO_PLAY };

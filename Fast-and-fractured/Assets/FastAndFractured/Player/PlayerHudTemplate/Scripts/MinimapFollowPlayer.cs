@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using Utilities;
+using FastAndFractured.Customization;
 using Enums;
 using DG.Tweening;
 namespace FastAndFractured
@@ -69,7 +70,7 @@ namespace FastAndFractured
                 string icon = PlayerPrefs.GetString("Selected_Player");
                 if (_player != null)
                 {
-                    characterIconMinimap.GetComponent<Image>().sprite = ResourcesManager.Instance.GetResourcesSprite(icon);
+                    characterIconMinimap.GetComponent<Image>().sprite = ResourcesManager.Instance.GetResourcesSprite(CustomizationSprites.KeyFor(_player, icon));
                     CameraHolder holder = _player.transform.parent != null ? _player.transform.parent.GetComponent<CameraHolder>() : null;
                     _cameraReference = holder != null && holder.CameraToHold != null ? holder.CameraToHold : Camera.main;
                 }

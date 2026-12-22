@@ -1,6 +1,7 @@
 using FishNet.Object;
 using FishNet.Object.Synchronizing;
 using FishNet.Connection;
+using FastAndFractured.Customization;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -33,6 +34,8 @@ namespace FastAndFractured.Multiplayer
 
         /// <summary>ClientId -> selected character code (e.g. Pepe_0).</summary>
         public readonly SyncDictionary<int, string> PlayerCharacterSelections = new SyncDictionary<int, string>();
+
+        public readonly SyncDictionary<int, string> PlayerLoadouts = new SyncDictionary<int, string>();
 
         /// <summary>ClientId -> display name (Steam persona or platform name).</summary>
         public readonly SyncDictionary<int, string> PlayerNames = new SyncDictionary<int, string>();
@@ -259,13 +262,23 @@ namespace FastAndFractured.Multiplayer
             PlayerNames.OnChange += HandlePlayerNameChange;
             PlayerLevels.OnChange += HandlePlayerLevelChange;
             Progression.PlayerProgression.OnChanged += SendLocalLevel;
+            PlayerCustomization.Changed += SendLocalLoadout;
             CurrentCountdown.OnChange += HandleCountdownChange;
             GameStarted.OnChange += HandleGameStartedChange;
             AiSlotCount.OnChange += HandleAiSlotChange;
 
             // The host's own connection fires no OnRemoteConnectionState: register it here. Not from Selected_Player,
             // which Construct overwrites.
-            ServerRegisterPlayerRpc(GetPreferredCharacterCode(), GetLocalDisplayName(), Progression.PlayerProgression.Level);
+            string preferred = GetPreferredCharacterCode();
+            ServerRegisterPlayerRpc(preferred, GetLocalDisplayName(), Progression.PlayerProgression.Level, PlayerCustomization.LoadoutOf(preferred));
+        }
+
+        private void SendLocalLoadout()
+        {
+            if (!IsClientInitialized || LocalConnection == null) return;
+            string code = GetPlayerCharacter(LocalConnection.ClientId);
+            if (string.IsNullOrEmpty(code)) return;
+            ServerSelectCharacter(code, PlayerCustomization.LoadoutOf(code));
         }
 
         /// <summary>The local level after it changes (a match's XP), so the room shows the new one.</summary>
@@ -325,6 +338,7 @@ namespace FastAndFractured.Multiplayer
             PlayerNames.OnChange -= HandlePlayerNameChange;
             PlayerLevels.OnChange -= HandlePlayerLevelChange;
             Progression.PlayerProgression.OnChanged -= SendLocalLevel;
+            PlayerCustomization.Changed -= SendLocalLoadout;
             CurrentCountdown.OnChange -= HandleCountdownChange;
             GameStarted.OnChange -= HandleGameStartedChange;
             AiSlotCount.OnChange -= HandleAiSlotChange;
@@ -375,6 +389,7 @@ namespace FastAndFractured.Multiplayer
             {
                 PlayerReadyStates.Remove(conn.ClientId);
                 PlayerCharacterSelections.Remove(conn.ClientId);
+                PlayerLoadouts.Remove(conn.ClientId);
                 PlayerNames.Remove(conn.ClientId);
                 PlayerLevels.Remove(conn.ClientId);
                 PlayerWins.Remove(conn.ClientId);
@@ -786,7 +801,7 @@ namespace FastAndFractured.Multiplayer
         }
 
         [ServerRpc(RequireOwnership = false)]
-        public void ServerSelectCharacter(string characterName, NetworkConnection conn = null)
+        public void ServerSelectCharacter(string characterName, string loadout, NetworkConnection conn = null)
         {
             if (conn == null) return;
             if (IsInMatch(conn.ClientId)) return;   // players waiting in the room pick for the next match
@@ -799,6 +814,7 @@ namespace FastAndFractured.Multiplayer
             }
 
             PlayerCharacterSelections[conn.ClientId] = characterCode;
+            PlayerLoadouts[conn.ClientId] = loadout ?? string.Empty;
         }
 
         [ServerRpc(RequireOwnership = false)]
@@ -831,7 +847,7 @@ namespace FastAndFractured.Multiplayer
 
         /// <summary>Every client registers on OnStartClient, with its default character in the same RPC (a second one could be dropped). Idempotent.</summary>
         [ServerRpc(RequireOwnership = false)]
-        public void ServerRegisterPlayerRpc(string preferredCharacter, string displayName, int level, NetworkConnection conn = null)
+        public void ServerRegisterPlayerRpc(string preferredCharacter, string displayName, int level, string loadout, NetworkConnection conn = null)
         {
             // Also while a match runs: the newcomer waits in the room for the next one.
             if (conn == null) return;
@@ -844,6 +860,7 @@ namespace FastAndFractured.Multiplayer
             {
                 string code = NormalizeCharacterCode(preferredCharacter);
                 PlayerCharacterSelections[conn.ClientId] = string.IsNullOrEmpty(code) ? DEFAULT_CHARACTER_CODE : code;
+                PlayerLoadouts[conn.ClientId] = loadout ?? string.Empty;
             }
 
             PlayerNames[conn.ClientId] = string.IsNullOrWhiteSpace(displayName) ? $"Player {conn.ClientId}" : displayName;
@@ -920,6 +937,8 @@ namespace FastAndFractured.Multiplayer
         {
             return PlayerCharacterSelections.ContainsKey(clientId) ? PlayerCharacterSelections[clientId] : "";
         }
+
+        public string GetPlayerLoadout(int clientId) => PlayerLoadouts.TryGetValue(clientId, out string loadout) ? loadout : string.Empty;
 
         public int GetReadyPlayerCount()
         {

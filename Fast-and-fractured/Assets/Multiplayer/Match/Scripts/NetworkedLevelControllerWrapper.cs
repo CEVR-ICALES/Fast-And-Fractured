@@ -2,6 +2,7 @@ using UnityEngine;
 using FishNet.Object;
 using System.Collections.Generic;
 using Utilities;
+using FastAndFractured.Customization;
 using Enums;
 using TMPro;
 using StateMachine;
@@ -210,7 +211,6 @@ namespace FastAndFractured.Multiplayer
             AssignScreenShakeChannels(characters);
             CarNameplate.AttachAll(characters);
             MinimapCarMarker.AttachAll(characters);
-            ApplyLocalAccessories(characters);
 
         }
 
@@ -307,7 +307,6 @@ namespace FastAndFractured.Multiplayer
             AssignScreenShakeChannels(_levelController.InGameCharacters);
             CarNameplate.AttachAll(_levelController.InGameCharacters);
             MinimapCarMarker.AttachAll(_levelController.InGameCharacters);
-            ApplyLocalAccessories(_levelController.InGameCharacters);
         }
 
         /// <summary>Re-applies the right InputProvider after CarInjector.Install overwrote it.</summary>
@@ -437,25 +436,6 @@ namespace FastAndFractured.Multiplayer
                 {
                     c.enabled = false;
                 }
-            }
-        }
-
-        /// <summary>
-        /// The local player's equipped accessories on its own car (Progression). Other players'
-        /// choices are not sent over the network yet, so their cars show none.
-        /// </summary>
-        private void ApplyLocalAccessories(List<GameObject> characters)
-        {
-            if (characters == null || string.IsNullOrEmpty(LocalPlayerNameCode)) return;
-            string character = LocalPlayerNameCode.Split('_')[0];
-            foreach (var car in characters)
-            {
-                if (car == null) continue;
-                var nob = car.GetComponentInParent<NetworkObject>(true) ?? car.GetComponentInChildren<NetworkObject>(true);
-                if (nob == null || !IsLocalPlayerObject(nob)) continue;
-                try { Progression.AccessoryApplier.ApplyLocalLoadout(car, character); }
-                catch (System.Exception e) { Debug.LogException(e); }
-                break;
             }
         }
 
@@ -637,7 +617,7 @@ namespace FastAndFractured.Multiplayer
             }
 
             fSelectedPlayer.SetValue(hud, characterCode);
-            SingleplayerReflectionCache.HUDManager_SelectedPlayerHalfBody?.SetValue(hud, characterCode + "_HALFBODY");
+            SingleplayerReflectionCache.HUDManager_SelectedPlayerHalfBody?.SetValue(hud, CustomizationSprites.KeyFor(characterCode) + CustomizationSprites.HALF_BODY_SUFFIX);
             string baseName = characterCode.Split('_')[0];
             SingleplayerReflectionCache.HUDManager_SelectedPlayerUA?.SetValue(hud, baseName + "_UA");
             SingleplayerReflectionCache.HUDManager_SelectedPlayerPush?.SetValue(hud, baseName + "_PUSH");

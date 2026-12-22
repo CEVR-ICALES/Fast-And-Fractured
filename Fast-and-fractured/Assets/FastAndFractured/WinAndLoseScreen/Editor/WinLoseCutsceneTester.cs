@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using FastAndFractured.Customization;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -8,7 +9,7 @@ using UnityEngine.Playables;
 namespace FastAndFractured
 {
     /// <summary>
-    /// Plays any character's win/lose cutscene, for any skin, through the real main menu flow (GameEndData + Play mode)
+    /// Plays any character's win/lose cutscene, for any customization preset, through the real main menu flow (GameEndData + Play mode)
     /// without finishing a match, and opens a cutscene for editing where it plays in the menu.
     /// </summary>
     public class WinLoseCutsceneTester : EditorWindow
@@ -29,7 +30,6 @@ namespace FastAndFractured
         private const float NAME_WIDTH = 110f;
 
         private List<CharacterData> _characters = new List<CharacterData>();
-        private Dictionary<string, int> _skinCounts = new Dictionary<string, int>();
         private Vector2 _scroll;
 
         [MenuItem("Tools/CharacterRelated/Win Lose Cutscene Tester", false, 60)]
@@ -53,11 +53,6 @@ namespace FastAndFractured
         private void Refresh()
         {
             _characters = LoadCharacters();
-            _skinCounts.Clear();
-            var skins = Resources.Load<ListOfCharactersSkins>(LevelConstants.LIST_OF_CHARACTERS_SKINS_PATH);
-            if (skins == null) return;
-            for (int i = 0; i < skins.listOfCharacters.Count && i < skins.listOfCharactersSkinCount.Count; i++)
-                _skinCounts[skins.listOfCharacters[i]] = skins.listOfCharactersSkinCount[i];
         }
 
         private static List<CharacterData> LoadCharacters()
@@ -94,17 +89,16 @@ namespace FastAndFractured
             foreach (CharacterData data in _characters)
             {
                 EditorGUILayout.Space();
-                string baseCode = CodeFor(data, 0);
+                string baseCode = CharacterCode.Of(data.CharacterName, LevelConstants.DEFAULT_SKIN_ID);
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     EditorGUILayout.LabelField(data.CharacterName, EditorStyles.boldLabel, GUILayout.Width(NAME_WIDTH));
                     DrawEditButtons(data.GetFinalAnimation(baseCode, true), "Edit win");
                     DrawEditButtons(data.GetFinalAnimation(baseCode, false), "Edit lose");
                 }
-                _skinCounts.TryGetValue(data.CharacterName, out int skinCount);
-                for (int skin = 0; skin <= skinCount; skin++)
+                for (int preset = 0; preset < PlayerCustomization.Catalog.PresetsPerCharacter; preset++)
                 {
-                    string code = CodeFor(data, skin);
+                    string code = CharacterCode.Of(data.CharacterName, preset);
                     using (new EditorGUILayout.HorizontalScope())
                     {
                         EditorGUILayout.LabelField(code, GUILayout.Width(NAME_WIDTH));
@@ -116,12 +110,9 @@ namespace FastAndFractured
             EditorGUILayout.EndScrollView();
         }
 
-        private static string CodeFor(CharacterData data, int skin) =>
-            data.CharacterName + LevelConstants.DELIMITER_CHAR_FOR_CHARACTER_NAMES_CODE + skin;
-
         private void DrawLaunchButton(CharacterData data, string code, bool isWin)
         {
-            GameObject cutscene = data.GetFinalAnimation(code, isWin);
+            GameObject cutscene = data.GetFinalAnimation(CustomizationSprites.KeyFor(code), isWin);
             string tooltip = cutscene != null ? AssetDatabase.GetAssetPath(cutscene) : "No cutscene assigned";
             using (new EditorGUI.DisabledScope(cutscene == null))
             {
@@ -257,7 +248,7 @@ namespace FastAndFractured
 
             if (!OpenMainMenu()) return;
 
-            LevelUtilities.ParseCharacterNameCode(code, out string characterName, out int skin);
+            string characterName = CharacterCode.CharacterOf(code);
             CharacterData data = LoadCharacters().FirstOrDefault(d => d.CharacterName == characterName);
             var gameEndData = AssetDatabase.LoadAssetAtPath<GameEndData>(GAME_END_DATA);
             if (data == null || gameEndData == null)
@@ -267,8 +258,8 @@ namespace FastAndFractured
             }
 
             gameEndData.isWin = isWin;
-            gameEndData.finalAnimation = data.GetFinalAnimation(code, isWin);
-            gameEndData.finalAnimationSkin = skin;
+            gameEndData.finalAnimation = data.GetFinalAnimation(CustomizationSprites.KeyFor(code), isWin);
+            gameEndData.finalAnimationLoadout = PlayerCustomization.LoadoutOf(code);
             gameEndData.totalDamageDealt = "0";
             gameEndData.totalDamageTaken = "0";
             gameEndData.totalDistanceTraveled = "0" + LevelConstants.METERS_TEXT;
@@ -305,7 +296,7 @@ namespace FastAndFractured
             gameEndData.totalDamageTaken = defaults.totalDamageTaken;
             gameEndData.totalDistanceTraveled = defaults.totalDistanceTraveled;
             gameEndData.finalAnimation = defaults.finalAnimation;
-            gameEndData.finalAnimationSkin = defaults.finalAnimationSkin;
+            gameEndData.finalAnimationLoadout = defaults.finalAnimationLoadout;
             gameEndData.sceneBuildIndex = defaults.sceneBuildIndex;
             gameEndData.killCount = defaults.killCount;
         }

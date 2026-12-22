@@ -1,9 +1,11 @@
 using Assets.SimpleLocalization.Scripts;
+using Enums;
 using FastAndFractured;
+using FastAndFractured.Customization;
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 using Utilities;
 
@@ -13,14 +15,16 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
     public MainMenuSelectionScreenCharacters mainMenuSelectionScreenCharacters;
     public CharacterMenuData[] AllCharacters {get=>mainMenuSelectionScreenCharacters.allMainMenuCharactersData.ToArray();}
 
-    /// <summary>Fired whenever the local character/skin display changes. Emits the canonical code, e.g. "Pepe_0".</summary>
+    /// <summary>Fired whenever the local character/preset display changes. Emits the canonical code, e.g. "Pepe_0".</summary>
     public event Action<string> OnCharacterCodeChanged;
 
     /// <summary>Canonical code of the currently displayed character, e.g. "MariaAntonia_2".</summary>
     public string CurrentCharacterCode =>
         AllCharacters != null && AllCharacters.Length > 0
-            ? $"{AllCharacters[_currentCharacterIndex].CharacterName}_{_currentSkinIndex}"
+            ? CharacterCode.Of(AllCharacters[_currentCharacterIndex].CharacterName, _currentPresetIndex)
             : string.Empty;
+
+    private static int PresetCount => Mathf.Max(1, PlayerCustomization.Catalog.PresetsPerCharacter);
 
     // all information we want to show...
     [Header("Canvas")]
@@ -40,8 +44,11 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
     public Image charCarAccelerationImage;
     public Image charCarManuverImage;
 
-    public TextMeshProUGUI skinUnlockedValueText;
-    public GameObject skinUnlockedLock;
+    [FormerlySerializedAs("skinUnlockedValueText")] public TextMeshProUGUI presetIndexText;
+    [SerializeField] private Image customizationPortrait;
+
+    private const int MENU_MODEL_INDEX = 0;
+    private const string SELECTED_PLAYER_KEY = LegacySkins.SELECTED_PLAYER_KEY;
 
     [Header("Car Anims Related")]
     [SerializeField] private Transform modelSpawnPosition;
@@ -53,47 +60,27 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
 
     private GameObject _currentModelInstance;
     private int _currentCharacterIndex;
-    private int _currentSkinIndex;
-
-
-    private const int  FULLY_UNLOCKED_VALUE = 5;
-    private const string  SELECTED_PLAYER_KEY = "Selected_Player";
-
+    private int _currentPresetIndex;
 
     protected override void Initialize()
     {
-        foreach (CharacterMenuData character in AllCharacters)
+        _currentCharacterIndex = 0;
+        _currentPresetIndex = 0;
+        string selected = PlayerPrefs.GetString(SELECTED_PLAYER_KEY, string.Empty);
+        string selectedCharacter = CharacterCode.CharacterOf(selected);
+        for (int i = 0; i < AllCharacters.Length; i++)
         {
-            if (!PlayerPrefs.HasKey(character.CharacterName + "_0"))
-            {
-                PlayerPrefs.SetInt(character.CharacterName + "_0", FULLY_UNLOCKED_VALUE);
-            }
+            if (AllCharacters[i].CharacterName != selectedCharacter) continue;
+            _currentCharacterIndex = i;
+            _currentPresetIndex = Mathf.Clamp(CharacterCode.PresetOf(selected), 0, PresetCount - 1);
+            break;
         }
-        // PlayerPrefs.SetInt("Josefino_0", FULLY_UNLOCKED_VALUE);
-        // PlayerPrefs.SetInt("Carme_0", FULLY_UNLOCKED_VALUE);
-        // PlayerPrefs.SetInt("Pepe_0", FULLY_UNLOCKED_VALUE);
-        // PlayerPrefs.SetInt("MariaAntonia_0", FULLY_UNLOCKED_VALUE);
-
-        if (PlayerPrefs.HasKey(SELECTED_PLAYER_KEY))
-        {
-            foreach (CharacterMenuData character in AllCharacters)
-            {
-                if (PlayerPrefs.GetString(SELECTED_PLAYER_KEY).Contains(character.CharacterName))
-                {
-                    _currentCharacterIndex = System.Array.IndexOf(AllCharacters, character);
-                    _currentSkinIndex = int.Parse(PlayerPrefs.GetString(SELECTED_PLAYER_KEY).Split('_')[1]);
-                    break;
-                }
-            }
-        }
-        else
-        {
-            _currentCharacterIndex = 0;
-            _currentSkinIndex = 0;
-        }
-
+        PlayerCustomization.Changed += RefreshPreset;
         UpdateCharacterDisplay();
     }
+
+    private void OnDestroy() => PlayerCustomization.Changed -= RefreshPreset;
+
     public void SelectNextCharacter()
     {
         if (_modelChangeTimer != null) return;
@@ -110,30 +97,35 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
         ChangeCharacter(newIndex);
     }
 
-    public void SelectNextSkin()
+    public void SelectNextSkin() => ChangePreset(1);
+
+    public void SelectPreviousSkin() => ChangePreset(-1);
+
+    public void OpenCustomization() =>
+        CustomizationScreen.Open(ScreensType.CHARACTER_SELECTION, CustomizationScreen.SCREEN_TRANSITION_SECONDS, AllCharacters[_currentCharacterIndex].CharacterName, _currentPresetIndex);
+
+    private void ChangePreset(int step)
     {
         if (_modelChangeTimer != null) return;
-        CharacterMenuData character = AllCharacters[_currentCharacterIndex];
-        _currentSkinIndex = _currentSkinIndex + 1;
-        if (_currentSkinIndex >= character.Models.Length) _currentSkinIndex = 0;
-        ChangeCurrentDisplayedModel(character);
+        _currentPresetIndex = (_currentPresetIndex + step + PresetCount) % PresetCount;
+        ChangeCurrentDisplayedModel(AllCharacters[_currentCharacterIndex]);
         ChangePlayerIcon();
     }
 
-    public void SelectPreviousSkin()
+    private void RefreshPreset()
     {
-        if (_modelChangeTimer != null) return;
-        CharacterMenuData character = AllCharacters[_currentCharacterIndex];
-        _currentSkinIndex = _currentSkinIndex  - 1;
-        if (_currentSkinIndex < 0) _currentSkinIndex = character.Models.Length -1;
-        ChangeCurrentDisplayedModel(character);
+        if (_currentModelInstance == null) return;
+        _currentPresetIndex = PlayerCustomization.Presets.SelectedIndex(AllCharacters[_currentCharacterIndex].CharacterName);
+        ShowPresetIndex();
+        PlayerCustomization.ApplyTo(_currentModelInstance, CurrentCharacterCode);
         ChangePlayerIcon();
+        OnCharacterCodeChanged?.Invoke(CurrentCharacterCode);
     }
 
     private void ChangeCharacter(int newIndex)
     {
         _currentCharacterIndex = newIndex;
-        _currentSkinIndex = 0;
+        _currentPresetIndex = PlayerCustomization.Presets.SelectedIndex(AllCharacters[newIndex].CharacterName);
         UpdateCharacterDisplay();
         OnCharacterCodeChanged?.Invoke(CurrentCharacterCode);
     }
@@ -179,11 +171,12 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
 
     private void ChangePlayerIcon()
     {
-        Sprite icon = ResourcesManager.Instance.GetResourcesSprite(AllCharacters[_currentCharacterIndex].Models[_currentSkinIndex].name);
+        Sprite icon = ResourcesManager.Instance.GetResourcesSprite(CustomizationSprites.KeyFor(CurrentCharacterCode));
 
         if(icon != null)
         {
             charIcon.sprite = icon;
+            if (customizationPortrait != null) customizationPortrait.sprite = icon;
         }
     }
 
@@ -201,60 +194,26 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
                 _modelChangeTimer = null;
             });
         }
-        _currentModelInstance = Instantiate(character.Models[_currentSkinIndex], modelSpawnPosition.position, Quaternion.identity); // instantiate new model
-        _currentModelInstance.name = character.Models[_currentSkinIndex].name;
+        _currentModelInstance = Instantiate(character.Models[MENU_MODEL_INDEX], modelSpawnPosition.position, Quaternion.identity);
+        _currentModelInstance.name = character.Models[MENU_MODEL_INDEX].name;
+        PlayerCustomization.ApplyTo(_currentModelInstance, CurrentCharacterCode);
         _currentModelInstance.GetComponent<CharSelectionSimulatedMovement>().MoveCarForward();
-        selectAndStartButton.interactable = CheckIfSkinUnlocked();
+        ShowPresetIndex();
+        selectAndStartButton.interactable = true;
         OnCharacterCodeChanged?.Invoke(CurrentCharacterCode);
-    }
-    public bool CheckIfSkinUnlocked()
-    {
-        int skinUnlockedValue = PlayerPrefs.GetInt(_currentModelInstance.name);
-        skinUnlockedValueText.text = $"{skinUnlockedValue} / {FULLY_UNLOCKED_VALUE}";
-        
-        bool isEnabled;
-        isEnabled = skinUnlockedValue == FULLY_UNLOCKED_VALUE;
-        skinUnlockedLock.SetActive(!isEnabled);
-
-        return isEnabled;
     }
 
     public void SaveCurrentSelected()
     {
         CharacterMenuData character = AllCharacters[_currentCharacterIndex];
-        PlayerPrefs.SetString(SELECTED_PLAYER_KEY, character.CharacterName + "_" + _currentSkinIndex);
+        PlayerCustomization.Presets.Select(character.CharacterName, _currentPresetIndex);
+        PlayerPrefs.SetString(SELECTED_PLAYER_KEY, CurrentCharacterCode);
     }
 
-    public static List<string> SkinKeys(IEnumerable<CharacterMenuData> characters)
-    {
-        var keys = new List<string>();
-        if (characters == null) return keys;
-        foreach (CharacterMenuData character in characters)
-        {
-            if (character == null || character.Models == null) continue;
-            foreach (GameObject model in character.Models)
-                if (model != null) keys.Add(model.name);
-        }
-        return keys;
-    }
+    public void FullUnlockSkins() => PlayerCustomization.UnlockEverything();
 
-    public void UnlockEverySkin()
+    private void ShowPresetIndex()
     {
-        foreach (string key in SkinKeys(AllCharacters))
-            PlayerPrefs.SetInt(key, FULLY_UNLOCKED_VALUE);
-        PlayerPrefs.Save();
-        if (_currentModelInstance != null) selectAndStartButton.interactable = CheckIfSkinUnlocked();
-    }
-
-    public void FullUnlockSkins()
-    {
-        PlayerPrefs.SetInt("Josefino_1", FULLY_UNLOCKED_VALUE);
-        PlayerPrefs.SetInt("Carme_1", FULLY_UNLOCKED_VALUE);
-        PlayerPrefs.SetInt("Pepe_1", FULLY_UNLOCKED_VALUE);
-        PlayerPrefs.SetInt("MariaAntonia_1", FULLY_UNLOCKED_VALUE);
-        PlayerPrefs.SetInt("Josefino_2", FULLY_UNLOCKED_VALUE);
-        PlayerPrefs.SetInt("Carme_2", FULLY_UNLOCKED_VALUE);
-        PlayerPrefs.SetInt("Pepe_2", FULLY_UNLOCKED_VALUE);
-        PlayerPrefs.SetInt("MariaAntonia_2", FULLY_UNLOCKED_VALUE);
+        if (presetIndexText != null) presetIndexText.text = $"{_currentPresetIndex + 1} / {PresetCount}";
     }
 }

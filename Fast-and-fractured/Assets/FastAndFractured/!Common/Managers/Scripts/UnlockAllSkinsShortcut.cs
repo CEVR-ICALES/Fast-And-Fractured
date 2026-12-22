@@ -1,4 +1,5 @@
 using Enums;
+using FastAndFractured.Customization;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -29,8 +30,7 @@ namespace FastAndFractured
             MenuScreen screen = menu != null ? menu.CurrentScreen : null;
             if (!ShouldUnlock(ENABLED, screen != null, screen != null ? screen.screenType : default)) return;
 
-            CharacterSelectorManager selector = CharacterSelectorManager.ExistingInstance;
-            if (selector != null) selector.UnlockEverySkin();
+            PlayerCustomization.UnlockEverything();
         }
 
         public static bool ShouldUnlock(bool enabled, bool hasScreen, ScreensType screen) =>

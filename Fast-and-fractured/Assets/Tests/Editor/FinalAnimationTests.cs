@@ -1,3 +1,4 @@
+using FastAndFractured.Customization;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine.Playables;
 
 namespace FastAndFractured.Tests
 {
-    /// <summary>One win and one lose cutscene per character, recoloured per skin.</summary>
+    /// <summary>One win and one lose cutscene per character, customized by the player's preset.</summary>
     public class FinalAnimationTests
     {
         private const float MAX_CUTSCENE_NEAR_CLIP = 0.5f;
@@ -37,38 +38,6 @@ namespace FastAndFractured.Tests
         }
 
         [Test]
-        public void FinalAnimationSkins_SwapsListedMaterialsOnly()
-        {
-            var root = new GameObject("Cutscene");
-            var original = new Material(Shader.Find("Hidden/InternalErrorShader"));
-            var other = new Material(original);
-            var gold = new Material(original);
-            try
-            {
-                var renderer = root.AddComponent<MeshRenderer>();
-                renderer.sharedMaterials = new[] { original, other };
-                var skins = root.AddComponent<FinalAnimationSkins>();
-                var entry = new FinalAnimationSkins.SkinMaterials { skin = 2 };
-                entry.swaps.Add(new FinalAnimationSkins.MaterialSwap { original = original, replacement = gold });
-                skins.Skins.Add(entry);
-
-                skins.Apply(1);
-                Assert.AreSame(original, renderer.sharedMaterials[0]);
-
-                skins.Apply(2);
-                Assert.AreSame(gold, renderer.sharedMaterials[0]);
-                Assert.AreSame(other, renderer.sharedMaterials[1]);
-            }
-            finally
-            {
-                Object.DestroyImmediate(root);
-                Object.DestroyImmediate(original);
-                Object.DestroyImmediate(other);
-                Object.DestroyImmediate(gold);
-            }
-        }
-
-        [Test]
         public void EveryCharacter_HasPlayableCutscenes()
         {
             foreach (string guid in AssetDatabase.FindAssets("t:CharacterData"))
@@ -78,7 +47,7 @@ namespace FastAndFractured.Tests
                 {
                     Assert.IsNotNull(cutscene, $"{data.name} is missing a win or lose cutscene.");
                     Assert.IsNotNull(cutscene.GetComponentInChildren<PlayableDirector>(true), $"{cutscene.name} has no PlayableDirector.");
-                    Assert.IsNotNull(cutscene.GetComponent<FinalAnimationSkins>(), $"{cutscene.name} has no FinalAnimationSkins.");
+                    Assert.IsNotNull(cutscene.GetComponent<CustomizationRig>(), $"{cutscene.name} has no CustomizationRig.");
                     // Blender cameras import with a 10 m near plane, which clips the close-ups.
                     foreach (Camera camera in cutscene.GetComponentsInChildren<Camera>(true))
                         Assert.Less(camera.nearClipPlane, MAX_CUTSCENE_NEAR_CLIP, $"{cutscene.name}/{camera.name} near clip plane.");

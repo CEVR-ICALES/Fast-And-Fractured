@@ -4,13 +4,14 @@ using FishNet.Object.Synchronizing;
 using FishNet.Connection;
 using UnityEngine;
 using FastAndFractured;
+using FastAndFractured.Customization;
 using Enums;
 using System.Reflection;
 using Utilities;
 
 namespace FastAndFractured.Multiplayer
 {
-    /// <summary>Networks a car's StatsController: endurance, invulnerability, skin and death.</summary>
+    /// <summary>Networks a car's StatsController: endurance, invulnerability, customization and death.</summary>
     [RequireComponent(typeof(StatsController))]
     public class NetworkedStatsController : NetworkBehaviour
     {
@@ -63,8 +64,9 @@ namespace FastAndFractured.Multiplayer
             return networked != null && networked.IsDead;
         }
 
-        /// <summary>Spawn character code (e.g. "Pepe_2"): the skin is a material swap only the server applies, so every peer re-applies it.</summary>
+        /// <summary>Spawn character code (e.g. "Pepe_2") and its owner's loadout: the server applies them only locally, so every peer re-applies them.</summary>
         private readonly SyncVar<string> _skinNameCode = new();
+        private readonly SyncVar<string> _loadoutCode = new();
         
         /// <summary>Stops the OnChange -> SyncVar write loop.</summary>
         private bool _isUpdatingFromNetwork = false;
@@ -93,33 +95,33 @@ namespace FastAndFractured.Multiplayer
             _syncedEndurance.OnChange += OnEnduranceChanged;
             _syncedOverflow.OnChange += OnOverflowChanged;
             _syncedInvulnerable.OnChange += OnInvulnerabilityChanged;
-            _skinNameCode.OnChange += OnSkinNameCodeChanged;
+            _skinNameCode.OnChange += OnCustomizationChanged;
+            _loadoutCode.OnChange += OnCustomizationChanged;
         }
 
-        /// <summary>Server: records the car's character code so clients reproduce its skin; call after Spawn.</summary>
+        /// <summary>Server: records the car's character code and loadout so clients reproduce them; call after Spawn.</summary>
         [Server]
-        public void SetSkinNameCode(string nameCode)
+        public void SetCustomization(string nameCode, string loadout)
         {
             if (string.IsNullOrEmpty(nameCode)) return;
+            _loadoutCode.Value = loadout ?? string.Empty;
             _skinNameCode.Value = nameCode;
         }
 
-        private void OnSkinNameCodeChanged(string prev, string next, bool asServer)
-        {
-            ApplySkinFromNameCode(next);
-        }
+        private void OnCustomizationChanged(string prev, string next, bool asServer) => ApplyCustomization();
 
-        /// <summary>Re-runs the singleplayer skin swap locally; a throwaway provider is enough.</summary>
-        private void ApplySkinFromNameCode(string nameCode)
+        private void ApplyCustomization()
         {
+            string nameCode = _skinNameCode.Value;
             if (string.IsNullOrEmpty(nameCode)) return;
             try
             {
-                new CharacterDataProvider(null).SetCharacterSkin(nameCode, gameObject);
+                if (string.IsNullOrEmpty(_loadoutCode.Value)) PlayerCustomization.ApplyTo(gameObject, nameCode);
+                else PlayerCustomization.ApplyTo(gameObject, PlayerCustomization.Sanitized(CharacterCode.CharacterOf(nameCode), _loadoutCode.Value));
             }
             catch (System.Exception ex)
             {
-                Debug.LogWarning($"[NetworkedStatsController] Failed to apply skin '{nameCode}' on " +
+                Debug.LogWarning($"[NetworkedStatsController] Failed to apply customization '{nameCode}' on " +
                                  $"'{gameObject.name}': {ex.Message}");
             }
         }
@@ -195,7 +197,7 @@ namespace FastAndFractured.Multiplayer
                 OnInvulnerabilityChanged(false, _syncedInvulnerable.Value, false);
 
                 // OnChange does not fire for the buffered initial value: apply it now.
-                ApplySkinFromNameCode(_skinNameCode.Value);
+                ApplyCustomization();
 
                 InstallNetworkDeathListener();
             }
