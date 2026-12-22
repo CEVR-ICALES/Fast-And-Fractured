@@ -1,6 +1,7 @@
 using Assets.SimpleLocalization.Scripts;
 using FastAndFractured;
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +12,15 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
 
     public MainMenuSelectionScreenCharacters mainMenuSelectionScreenCharacters;
     public CharacterMenuData[] AllCharacters {get=>mainMenuSelectionScreenCharacters.allMainMenuCharactersData.ToArray();}
+
+    /// <summary>Fired whenever the local character/skin display changes. Emits the canonical code, e.g. "Pepe_0".</summary>
+    public event Action<string> OnCharacterCodeChanged;
+
+    /// <summary>Canonical code of the currently displayed character, e.g. "MariaAntonia_2".</summary>
+    public string CurrentCharacterCode =>
+        AllCharacters != null && AllCharacters.Length > 0
+            ? $"{AllCharacters[_currentCharacterIndex].CharacterName}_{_currentSkinIndex}"
+            : string.Empty;
 
     // all information we want to show...
     [Header("Canvas")]
@@ -125,6 +135,7 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
         _currentCharacterIndex = newIndex;
         _currentSkinIndex = 0;
         UpdateCharacterDisplay();
+        OnCharacterCodeChanged?.Invoke(CurrentCharacterCode);
     }
 
     private void UpdateCharacterDisplay()
@@ -194,6 +205,7 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
         _currentModelInstance.name = character.Models[_currentSkinIndex].name;
         _currentModelInstance.GetComponent<CharSelectionSimulatedMovement>().MoveCarForward();
         selectAndStartButton.interactable = CheckIfSkinUnlocked();
+        OnCharacterCodeChanged?.Invoke(CurrentCharacterCode);
     }
     public bool CheckIfSkinUnlocked()
     {
@@ -211,6 +223,27 @@ public class CharacterSelectorManager : AbstractSingleton<CharacterSelectorManag
     {
         CharacterMenuData character = AllCharacters[_currentCharacterIndex];
         PlayerPrefs.SetString(SELECTED_PLAYER_KEY, character.CharacterName + "_" + _currentSkinIndex);
+    }
+
+    public static List<string> SkinKeys(IEnumerable<CharacterMenuData> characters)
+    {
+        var keys = new List<string>();
+        if (characters == null) return keys;
+        foreach (CharacterMenuData character in characters)
+        {
+            if (character == null || character.Models == null) continue;
+            foreach (GameObject model in character.Models)
+                if (model != null) keys.Add(model.name);
+        }
+        return keys;
+    }
+
+    public void UnlockEverySkin()
+    {
+        foreach (string key in SkinKeys(AllCharacters))
+            PlayerPrefs.SetInt(key, FULLY_UNLOCKED_VALUE);
+        PlayerPrefs.Save();
+        if (_currentModelInstance != null) selectAndStartButton.interactable = CheckIfSkinUnlocked();
     }
 
     public void FullUnlockSkins()

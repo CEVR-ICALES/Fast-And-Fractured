@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using Utilities;
 using Utilities.Managers.PauseSystem;
 using System.Net.NetworkInformation;
-using FastAndFractured.Core;
+using Utilities;
 namespace FastAndFractured
 {
     public class SandstormController : AbstractAutoInitializableMonoBehaviour, IKillCharacters, IPausable
@@ -46,6 +46,7 @@ namespace FastAndFractured
         [SerializeField]
         private int numberOfPoints = 18;
         public bool MoveSandStorm { get => _moveSandStorm; set => _moveSandStorm = value; }
+        public float DebugSpeed { get; set; } = 1f;
         private bool _moveSandStorm = false;
 
         [SerializeField]
@@ -64,6 +65,7 @@ namespace FastAndFractured
         private float minCharacterKillTime = 3;
         public int KillPriority { get => killCharacterPriority;}
         public float KillTime { get => _currentCharacterKillTime;}
+        public bool OverflowsBeforeKilling => true;
         private float _currentCharacterKillTime;
         private float _reductionKillTime;
         [SerializeField]
@@ -98,12 +100,15 @@ namespace FastAndFractured
 
         private void OnEnable()
         {
-            PauseManager.Instance.RegisterPausable(this);
+            PauseManager.TryRegisterPausable(this);
         }
 
         private void OnDisable()
         {
-            PauseManager.Instance?.UnregisterPausable(this);
+            if (PauseManager.HasInstance)
+            {
+                PauseManager.TryUnregisterPausable(this);
+            }
         }
         private void Update()
         {
@@ -126,7 +131,7 @@ namespace FastAndFractured
                 possibleAngels[countAngle] = currentAngle;
                 currentAngle += nextAngleFactor;
             }
-            possibleAngels.ShuffleList();
+            possibleAngels.ShuffleList(DeterministicRandom.Instance);
 
             float spawnAngle = possibleAngels[0];
             Quaternion vectorRotation = Quaternion.AngleAxis(spawnAngle, Vector3.up);
@@ -163,6 +168,8 @@ namespace FastAndFractured
             fogParent.transform.rotation = targetRotation;
             fogParent.transform.LookAt(_mirrorPoint);
             _stormCollider.enabled = true;
+            if (!TryGetComponent<SandstormAudioController>(out var audio)) audio = gameObject.AddComponent<SandstormAudioController>();
+            audio.Begin(_stormCollider);
             if (primaryFog != null)
             {
                 _initialVolumeSizeMain = primaryFog.transform.position;
@@ -172,7 +179,20 @@ namespace FastAndFractured
             _growthSpeed = (_maxGrowth) / maxGrowthTime;
             IngameEventsManager.Instance.CreateEvent("Events.Sandstorm", 5f);
 
-            minimapSandstormDirection.GetComponent<SandstormDirectionMinimap>().SetSandstormDirection(_direction);
+            // The PlayerHUD (and its minimap arrow) lives on the player now, so maps can no longer
+            // reference the arrow; find it on the local player. Without an arrow the storm still runs.
+            if (minimapSandstormDirection == null) minimapSandstormDirection = FindLocalPlayerMinimapArrow();
+            if (minimapSandstormDirection != null && minimapSandstormDirection.TryGetComponent(out SandstormDirectionMinimap directionArrow))
+                directionArrow.SetSandstormDirection(_direction);
+        }
+
+        private static GameObject FindLocalPlayerMinimapArrow()
+        {
+            GameObject player = LevelController.ExistingInstance != null ? LevelController.ExistingInstance.LocalPlayer : null;
+            SandstormDirectionMinimap arrow = player != null
+                ? player.transform.root.GetComponentInChildren<SandstormDirectionMinimap>(true)
+                : FindFirstObjectByType<SandstormDirectionMinimap>(FindObjectsInactive.Include);
+            return arrow != null ? arrow.gameObject : null;
         }
 
         /// <summary>
@@ -181,12 +201,11 @@ namespace FastAndFractured
         private void ExpandFogs()
         {
 
-            if (_currentGrowth < _maxGrowth)
+            float growth = Mathf.Clamp(_currentGrowth + _growthSpeed * Time.deltaTime * DebugSpeed, 0f, _maxGrowth);
+            if (!Mathf.Approximately(growth, _currentGrowth))
             {
-                _currentGrowth += _growthSpeed * Time.deltaTime;
-
-                if (_currentGrowth > _maxGrowth)
-                    _currentGrowth = _maxGrowth;
+                float moved = growth - _currentGrowth;
+                _currentGrowth = growth;
 
                 float newZSizeCollider = _initialColliderSize.z + _currentGrowth /** colliderLessGrowMultiplicator*/;
 
@@ -195,10 +214,10 @@ namespace FastAndFractured
                 primaryFog.position = new Vector3(_initialVolumeSizeMain.x, _initialVolumeSizeMain.y, _initialVolumeSizeMain.z) + newPrimaryFogPositionZ;
 
                 boxVolumeCollider.size = _stormCollider.size;
-                Vector3 offset = _direction * _growthSpeed*0.5f * Time.deltaTime;
+                Vector3 offset = _direction * (moved * 0.5f);
 
 
-                if ((fogParent.transform.position - _spawnPoint).magnitude < _maxGrowth / 2)
+                if (moved < 0f || (fogParent.transform.position - _spawnPoint).magnitude < _maxGrowth / 2)
                 {
                     fogParent.transform.position += offset;
                 }
@@ -263,11 +282,8 @@ namespace FastAndFractured
             {
                 if (!other.GetComponent<Rigidbody>().isKinematic&&!_isPaused)
                 {
-                    if (other.GetComponentInParent<StatsBoostInteractable>() != null)
-                    {
-                        CharacterEscapedDead(statsController);
-                        _charactersInsideSandstorm.Remove(other.gameObject);
-                    }
+                    CharacterEscapedDead(statsController);
+                    _charactersInsideSandstorm.Remove(other.gameObject);
                 }
             }
             else
@@ -285,8 +301,8 @@ namespace FastAndFractured
 
         public void StartKillNotify(StatsController statsController)
        {
-         float damageXFrame = statsController.Endurance/_currentCharacterKillTime;
-         statsController.GetKilledNotify(this,false,damageXFrame);
+         float damageXSecond = statsController.Endurance/_currentCharacterKillTime;
+         statsController.GetKilledNotify(this,false,damageXSecond);
        }
 
       public void CharacterEscapedDead(StatsController statsController)

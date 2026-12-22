@@ -15,7 +15,7 @@ namespace FastAndFractured
         private List<string> _availableNameCodesForSpawning;
         private Dictionary<string, int> _characterSelectionCount;
 
-        public List<string> InGameCharactersNameCodes { get; private set; }
+        public List<string> InGameCharactersNameCodes { get;   set; }
         public List<GameObject> InGameCharacters { get; private set; }
         public GameObject PlayerReference { get; private set; }
 
@@ -81,7 +81,7 @@ namespace FastAndFractured
                     Debug.LogWarning("Not enough unique character name codes available to fill all AI slots. Spawning fewer AIs.");
                     break;
                 }
-                string aiNameCode = (_availableNameCodesForSpawning.GetRandomValueFromList(LevelConstants.ERROR_STRING_MESSAGE_CHARACTER_LIST_EMPTY));
+                string aiNameCode = (_availableNameCodesForSpawning.GetRandomValueFromList(DeterministicRandom.Instance));
                 if (aiNameCode == LevelConstants.ERROR_STRING_MESSAGE_CHARACTER_LIST_EMPTY)
                 {
                     Debug.LogWarning("Error, all characters from _availableNameCodesForSpawning were depleted or list was empty. " +
@@ -176,6 +176,8 @@ namespace FastAndFractured
         }
 
 
+        public GameObject PlayerSpawnPoint { get; set; }
+
         public bool TrySpawnCharacters(int maxCharactersInGame, List<string> playersCharacterNameCodes, int currentPlayers, bool spawnOnlyAIs, out GameObject playerReferenceForAI)
         {
             playerReferenceForAI = null;
@@ -194,7 +196,9 @@ namespace FastAndFractured
                 return false;
             }
 
-            _spawnPoints.ShuffleList();
+            _spawnPoints.ShuffleList(DeterministicRandom.Instance);
+            int playerSpawn = PlayerSpawnPoint != null ? System.Array.IndexOf(_spawnPoints, PlayerSpawnPoint) : -1;
+            if (playerSpawn > 0) (_spawnPoints[0], _spawnPoints[playerSpawn]) = (_spawnPoints[playerSpawn], _spawnPoints[0]);
 
             int characterSpawnIndex = 0;
             GameObject playerCarInstance = null;

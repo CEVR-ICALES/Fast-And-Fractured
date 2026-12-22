@@ -36,6 +36,7 @@ namespace FastAndFractured
         private Dictionary<ScreensType, MenuScreen> _menuScreens = new Dictionary<ScreensType, MenuScreen>();
         private MenuScreen _currentScreen; 
         private bool isCurrentScreenInteractable;
+        private const float VISIBLE_ALPHA = 1f;
         private ITimer _fadeInTimer;
         private ITimer _fadeOutTimer;
         EventSystem _eventSystem;
@@ -44,18 +45,18 @@ namespace FastAndFractured
         public UnityEvent OnInitialized;
 
         #region Unity Methods
-
-        protected override void Awake()
+        protected override void Construct()
         {
-            base.Awake();
+            base.Construct();
             _eventSystem = EventSystem.current;
 
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
 
-        private void Start()
+        protected override void Initialize()
         {
+            base.Initialize();
             // Register all Screens in scene
             RegisterScreens();
             if(_menuScreens.TryGetValue(defaultScreenType, out MenuScreen menuScreen))
@@ -106,64 +107,88 @@ namespace FastAndFractured
             if (_currentScreen != null)
             {
                 _currentScreen.gameObject.SetActive(false);
+                _currentScreen.DeactivateCamera();
             }
             _currentScreen = _menuScreens[screenType];
             _currentScreen.gameObject.SetActive(true);
+            _currentScreen.ActivateCamera();
         }
 
         public void TransitionBetweenScreens(ScreensType nextScreen, float fadeDuration)
         {
-            if (fadeDuration == -1)
+            if (!_menuScreens.TryGetValue(nextScreen, out MenuScreen targetScreen))
+            {
+                Debug.LogWarning($"[MainMenuManager] Screen {nextScreen} not registered.");
+                return;
+            }
+
+            StopFade();
+
+            if (fadeDuration == -1 || _currentScreen == null)
             {
                 if (_currentScreen != null)
+                {
                     _currentScreen.gameObject.SetActive(false);
-                _currentScreen = _menuScreens[nextScreen];
+                    _currentScreen.DeactivateCamera();
+                }
+                _currentScreen = targetScreen;
+                // A screen that left with a fade keeps alpha 0: opened without one it was there but invisible.
+                _currentScreen.SetAlpha(VISIBLE_ALPHA);
                 _currentScreen.SetInteractable(true);
                 isCurrentScreenInteractable = true;
                 _currentScreen.gameObject.SetActive(true);
+                _currentScreen.ActivateCamera();
                 LockFocusOnButton();
                 return;
-
             }
-            _currentScreen.SetInteractable(false);
+
+            MenuScreen leavingScreen = _currentScreen;
+            leavingScreen.SetInteractable(false);
             isCurrentScreenInteractable = false;
             _fadeOutTimer = TimerSystem.Instance.CreateTimer(fadeDuration,
              onTimerDecreaseComplete: () =>
              {
-                 // when fade out completes, switch screens and start fade in
-                 _currentScreen.gameObject.SetActive(false);
-                 _currentScreen = _menuScreens[nextScreen];
+                 leavingScreen.gameObject.SetActive(false);
+                 leavingScreen.DeactivateCamera();
+                 _currentScreen = targetScreen;
                  _currentScreen.gameObject.SetActive(true);
+                 _currentScreen.ActivateCamera();
                  _currentScreen.SetAlpha(0);
                  _currentScreen.SetInteractable(false);
                  isCurrentScreenInteractable = false;
 
-                 // fade in new screen
                  _fadeInTimer = TimerSystem.Instance.CreateTimer(fadeDuration, TimerDirection.INCREASE,
                      onTimerIncreaseComplete: () =>
                      {
-
-                         _currentScreen.SetInteractable(true);
+                         targetScreen.SetInteractable(true);
                          LockFocusOnButton();
                          isCurrentScreenInteractable = true;
                      },
                      onTimerIncreaseUpdate: (progress) =>
                      {
-
-                         _currentScreen.SetAlpha(progress / fadeDuration);
+                         targetScreen.SetAlpha(progress / fadeDuration);
                      });
              },
              onTimerDecreaseUpdate: (progress) =>
              {
-
-                 _currentScreen.SetAlpha(progress / fadeDuration);
+                 leavingScreen.SetAlpha(progress / fadeDuration);
              });
         }
 
         public void CloseScreen()
         {
+            StopFade();
             _currentScreen?.gameObject.SetActive(false);
             _currentScreen = null;
+        }
+
+        // A fade left running threw every frame once its screen was closed, and no later timer ran.
+        private void StopFade()
+        {
+            _fadeOutTimer?.StopTimer();
+            _fadeInTimer?.StopTimer();
+            _fadeOutTimer = null;
+            _fadeInTimer = null;
         }
 
         #endregion
@@ -194,7 +219,8 @@ namespace FastAndFractured
 
         public void UseBackButton()
         {
-            if (_currentScreen.backButton != null && isCurrentScreenInteractable && _currentScreen.backButton.IsActive())
+            // No screen open (in a match, before Escape opens the pause menu): nothing to go back from.
+            if (_currentScreen != null && _currentScreen.backButton != null && isCurrentScreenInteractable && _currentScreen.backButton.IsActive())
             {
                 _currentScreen.backButton.onClick.Invoke();
             }
@@ -224,7 +250,7 @@ namespace FastAndFractured
         }
         public bool IsInPauseMenu()
         {
-            return _currentScreen.screenType == ScreensType.PAUSE;
+            return _currentScreen != null && _currentScreen.screenType == ScreensType.PAUSE;
         }
         #endregion
     }
