@@ -1,6 +1,6 @@
 using Assets.SimpleLocalization.Scripts;
+using FastAndFractured.Customization;
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,6 +38,7 @@ namespace FastAndFractured.Progression
             var bar = go.AddComponent<XpGainBar>();
             bar._award = award;
             bar.Build(font);
+            if (bar.isActiveAndEnabled) bar.StartCoroutine(bar.Animate());
             return bar;
         }
 
@@ -79,11 +80,16 @@ namespace FastAndFractured.Progression
             Show(_award.TotalBefore);
         }
 
-        // Start, not OnEnable: Create sets the award after AddComponent.
-        private void Start() => StartCoroutine(Animate());
+        // Not on the first OnEnable: Create sets the award after AddComponent.
+        private void OnEnable()
+        {
+            if (_fill != null) StartCoroutine(Animate());
+        }
 
         private IEnumerator Animate()
         {
+            _leveledUp = false;
+            _unlocked.gameObject.SetActive(false);
             Show(_award.TotalBefore);
             _gain.text = LocalizationManager.Localize("MP.Progress.XpGain", 0);
             for (float t = 0f; t < START_DELAY; t += Time.unscaledDeltaTime) yield return null;
@@ -114,7 +120,7 @@ namespace FastAndFractured.Progression
 
             if (_award.NewRewards != null && _award.NewRewards.Count > 0)
             {
-                _unlocked.text = LocalizationManager.Localize("MP.Progress.UnlockedList", string.Join(", ", _award.NewRewards.ConvertAll(r => r.displayName)));
+                _unlocked.text = LocalizationManager.Localize("MP.Progress.UnlockedList", CustomizationText.Summary(_award.NewRewards));
                 _unlocked.gameObject.SetActive(true);
                 StartCoroutine(Pulse(_unlocked.transform));
             }
@@ -138,20 +144,11 @@ namespace FastAndFractured.Progression
         /// <summary>"Next reward: Party Hat (level 3) · 120 XP to go".</summary>
         public static string NextRewardText(int totalXp)
         {
-            var reward = NextReward(ProgressionRewards.Load().rewards, ProgressionMath.LevelForTotalXp(totalXp));
-            if (reward == null) return LocalizationManager.Localize("MP.Progress.AllUnlocked");
-            int toGo = Mathf.Max(0, ProgressionMath.TotalXpForLevel(reward.level) - totalXp);
-            return LocalizationManager.Localize("MP.Progress.NextReward", reward.displayName, reward.level, toGo);
-        }
-
-        /// <summary>The first reward above <paramref name="level"/>, or null when none is left.</summary>
-        public static ProgressionReward NextReward(IEnumerable<ProgressionReward> rewards, int level)
-        {
-            ProgressionReward next = null;
-            if (rewards == null) return null;
-            foreach (var reward in rewards)
-                if (reward != null && reward.level > level && (next == null || reward.level < next.level)) next = reward;
-            return next;
+            RewardTable table = RewardTable.Load();
+            int level = table.NextLevelAbove(ProgressionMath.LevelForTotalXp(totalXp));
+            if (level == RewardTable.NO_LEVEL) return LocalizationManager.Localize("MP.Progress.AllUnlocked");
+            int toGo = Mathf.Max(0, ProgressionMath.TotalXpForLevel(level) - totalXp);
+            return LocalizationManager.Localize("MP.Progress.NextReward", CustomizationText.Summary(table.ItemsAt(level)), level, toGo);
         }
 
         private static IEnumerator Pulse(Transform target)
@@ -175,7 +172,7 @@ namespace FastAndFractured.Progression
             layout.childControlWidth = layout.childControlHeight = true;
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = true;
-            go.AddComponent<LayoutElement>().preferredHeight = height;
+            go.AddComponent<LayoutElement>().minHeight = height;
             return go.transform;
         }
 

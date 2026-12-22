@@ -1,5 +1,6 @@
 using FastAndFractured.Progression;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace FastAndFractured.Tests
 {
@@ -41,21 +42,14 @@ namespace FastAndFractured.Tests
         }
 
         [Test]
-        public void NextReward_IsTheLowestAboveTheLevel()
-        {
-            var rewards = new[]
-            {
-                new ProgressionReward { id = "a", level = 5 },
-                null,
-                new ProgressionReward { id = "b", level = 3 },
-                new ProgressionReward { id = "c", level = 2 },
-            };
-            Assert.AreEqual("b", XpGainBar.NextReward(rewards, 2).id);
-            Assert.AreEqual("c", XpGainBar.NextReward(rewards, 1).id);
-            Assert.IsNull(XpGainBar.NextReward(rewards, 5));
-        }
+        public void MatchXp_Alone() => Assert.AreEqual(50 + 150, ProgressionMath.MatchXp(1, 1, 0, 0));
 
         [Test]
-        public void MatchXp_Alone() => Assert.AreEqual(50 + 150, ProgressionMath.MatchXp(1, 1, 0, 0));
+        public void SinglePlayerMatchXp_IsAFractionOfAMultiplayerWin()
+        {
+            Assert.AreEqual(Mathf.RoundToInt((50 + 120 + 150 + 2 * 40 + 30) * 0.3f), ProgressionMath.SinglePlayerMatchXp(true, 2, 350));
+            Assert.AreEqual(Mathf.RoundToInt(50 * 0.3f), ProgressionMath.SinglePlayerMatchXp(false, 0, 0));
+            Assert.Less(ProgressionMath.SinglePlayerMatchXp(true, 2, 350), ProgressionMath.MatchXp(1, 8, 2, 350));
+        }
     }
 }

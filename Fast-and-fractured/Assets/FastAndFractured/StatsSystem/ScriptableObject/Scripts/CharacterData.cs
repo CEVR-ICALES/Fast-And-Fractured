@@ -112,13 +112,13 @@ namespace FastAndFractured
         public AIParameters AIParameters => aiParameters;
 
         [Header("FinalAnimations")]
-        [Tooltip("Win cutscene for every skin; its FinalAnimationSkins recolours it per skin.")]
+        [Tooltip("Win cutscene for every skin; its CustomizationRig applies the player's preset.")]
         public GameObject WinAnimation;
-        [Tooltip("Lose cutscene for every skin; its FinalAnimationSkins recolours it per skin.")]
+        [Tooltip("Lose cutscene for every skin; its CustomizationRig applies the player's preset.")]
         public GameObject LoseAnimation;
-        [Tooltip("Skins (e.g. Pepe_2) that use their own win cutscene instead of WinAnimation.")]
+        [Tooltip("Character skin sprite codes (e.g. Pepe_2) that use their own win cutscene instead of WinAnimation.")]
         public List<GameObjectStringPair> WinAnimationOverrides = new List<GameObjectStringPair>();
-        [Tooltip("Skins (e.g. Pepe_2) that use their own lose cutscene instead of LoseAnimation.")]
+        [Tooltip("Character skin sprite codes (e.g. Pepe_2) that use their own lose cutscene instead of LoseAnimation.")]
         public List<GameObjectStringPair> LoseAnimationOverrides = new List<GameObjectStringPair>();
 
         public GameObject GetFinalAnimation(string characterCode, bool isWin)

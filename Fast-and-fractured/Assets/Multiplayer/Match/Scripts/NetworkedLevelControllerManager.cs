@@ -1,6 +1,7 @@
 
 using Assets.SimpleLocalization.Scripts;
 using FastAndFractured;
+using FastAndFractured.Customization;
 using FastAndFractured.Multiplayer;
 using FastAndFractured.Multiplayer.Abstractions;
 using FishNet;
@@ -975,7 +976,7 @@ namespace FastAndFractured.Multiplayer
                         if (netVehicle != null) netVehicle.InjectInputProvider();
 
                         // After Spawn, so the SyncVar propagates.
-                        ApplyReplicatedSkin(playerVehicleGO, skinNameCodeByCar);
+                        ApplyReplicatedCustomization(playerVehicleGO, skinNameCodeByCar, LobbyLocator.GetLobbyManager()?.GetPlayerLoadout(conn.ClientId));
 
                         Debug.Log($"[NetworkedLevelControllerManager] Spawned player car for clientId={conn.ClientId}.");
                     }
@@ -1015,7 +1016,7 @@ namespace FastAndFractured.Multiplayer
                         vehicleLocalPosition,
                         vehicleLocalRotation);
 
-                    ApplyReplicatedSkin(aiVehicleGO, skinNameCodeByCar);
+                    ApplyReplicatedCustomization(aiVehicleGO, skinNameCodeByCar, null);
                 }
                 else
                 {
@@ -1024,7 +1025,7 @@ namespace FastAndFractured.Multiplayer
             }
         }
 
-        private static void ApplyReplicatedSkin(GameObject carGO, Dictionary<GameObject, string> skinNameCodeByCar)
+        private static void ApplyReplicatedCustomization(GameObject carGO, Dictionary<GameObject, string> skinNameCodeByCar, string loadout)
         {
             if (carGO == null) return;
             if (!skinNameCodeByCar.TryGetValue(carGO, out string nameCode) || string.IsNullOrEmpty(nameCode))
@@ -1033,7 +1034,7 @@ namespace FastAndFractured.Multiplayer
             var stats = carGO.GetComponent<NetworkedStatsController>();
             if (stats == null) stats = carGO.GetComponentInChildren<NetworkedStatsController>();
             if (stats != null)
-                stats.SetSkinNameCode(nameCode);
+                stats.SetCustomization(nameCode, string.IsNullOrEmpty(loadout) ? PlayerCustomization.LoadoutOf(nameCode) : loadout);
         }
 
         private List<NetworkConnection> GetOrderedActivePlayerConnections()
@@ -1363,7 +1364,7 @@ namespace FastAndFractured.Multiplayer
                     _deathTracker.RegisterCharacter(nob.ObjectId, ownerClientId);
                     _trackedCharacterNobs[nob.ObjectId] = nob;
                     RegisterResultsParticipant(nob.ObjectId, ownerClientId,
-                        nameCodes != null && characterIndex < nameCodes.Count ? nameCodes[characterIndex] : string.Empty);
+                        CustomizationSprites.KeyFor(charGO, nameCodes != null && characterIndex < nameCodes.Count ? nameCodes[characterIndex] : string.Empty));
                 }
                 else
                 {
@@ -1607,9 +1608,8 @@ namespace FastAndFractured.Multiplayer
 
             // A non-null finalAnimation makes the main menu open on the win/lose screen.
             string characterCode = ResolveLocalCharacterCode();
-            gameEndData.finalAnimation = ResolveFinalAnimation(localStats, characterCode, isWin);
-            LevelUtilities.ParseCharacterNameCode(characterCode, out _, out int skin);
-            gameEndData.finalAnimationSkin = skin;
+            gameEndData.finalAnimation = ResolveFinalAnimation(localStats, CustomizationSprites.KeyFor(characterCode), isWin);
+            gameEndData.finalAnimationLoadout = PlayerCustomization.LoadoutOf(characterCode);
 
             MultiplayerPostMatchFlow.ArmAfterMultiplayerMatch(InstanceFinder.IsServerStarted);
 

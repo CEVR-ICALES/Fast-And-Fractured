@@ -69,7 +69,7 @@ public class MenuInputsController : MonoBehaviour
 
         private void LoadSceneIfReady(int sceneIndex)
         {
-            if(CompareCurrentScreenType(ScreensType.CHARACTER_SELECTION) && CharacterSelectorManager.Instance.CheckIfSkinUnlocked())
+            if(CompareCurrentScreenType(ScreensType.CHARACTER_SELECTION))
             {
                 CharacterSelectorManager.Instance.SaveCurrentSelected();
                 MainMenuManager.Instance.LoadScene(sceneIndex);

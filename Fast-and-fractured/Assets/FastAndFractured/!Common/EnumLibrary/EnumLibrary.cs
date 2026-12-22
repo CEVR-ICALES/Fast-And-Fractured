@@ -75,10 +75,10 @@ namespace Enums
         // serialized values stay valid (DeleteConfirm / SettingsMenu prefabs were moved to 18).
         DELETE_DATA_POPUP,
         // Main menu restructure (MainMenuPlayModesTool): Play → Singleplayer / Multiplayer, plus
-        // the progression and accessories screens. Appended so serialized values stay valid.
+        // the progression and customization screens. Appended so serialized values stay valid.
         PLAY_MODE_SELECTION,
         PROGRESSION,
-        ACCESSORIES
+        CUSTOMIZATION
     }
 
     public enum Pooltype

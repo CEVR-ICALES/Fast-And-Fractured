@@ -89,13 +89,6 @@ namespace FastAndFractured.Multiplayer.Editor
             },
             new HazardDef
             {
-                DisplayName      = "Skin Unlock Pickup",
-                VariantsGetOwnPrefab = true,
-                SingleplayerType = typeof(SkinUnlockerInteractable),
-                WrapperType      = typeof(NetworkedSkinUnlockerInteractable),
-            },
-            new HazardDef
-            {
                 DisplayName      = "Sucking Building",
                 VariantsGetOwnPrefab = true,
                 SingleplayerType = typeof(SuckingBuilding),

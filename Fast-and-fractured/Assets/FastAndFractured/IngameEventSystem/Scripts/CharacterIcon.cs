@@ -5,6 +5,7 @@ using UnityEngine.UI;
 using Utilities;
 using Enums;
 using FastAndFractured;
+using FastAndFractured.Customization;
 namespace FastAndFractured
 {
     public class CharacterIcon : AbstractAutoInitializableMonoBehaviour
@@ -16,23 +17,37 @@ namespace FastAndFractured
         [SerializeField] private GameObject _characterIconDeadEffect;
         [SerializeField] private GameObject _characterIconUltEffect;
 
+        private string _characterCode;
+        private CustomizationRig _rig;
+
         protected override void Construct()
         { 
             _characterIconImg = GetComponent<Image>();
             _characterIconDeadEffect = transform.GetChild(0).gameObject;
         }
 
-        public void SetCharacterIcon(GameObject characterReceived, string characterIconName)
+        private void OnDestroy() => ListenToRig(null);
+
+        public void SetCharacterIcon(GameObject characterReceived, string characterCode)
         {
             _character = characterReceived;
-            if(_character != null)
-            {
-                if (_characterIconImg == null)
-                {
-                    _characterIconImg = GetComponent<Image>();
-                }
-                _characterIconImg.sprite = ResourcesManager.Instance.GetResourcesSprite(characterIconName);
-            }
+            _characterCode = characterCode;
+            ListenToRig(_character != null ? _character.GetComponentInChildren<CustomizationRig>(true) : null);
+            RefreshSprite();
+        }
+
+        private void ListenToRig(CustomizationRig rig)
+        {
+            if (_rig != null) _rig.Changed -= RefreshSprite;
+            _rig = rig;
+            if (_rig != null) _rig.Changed += RefreshSprite;
+        }
+
+        private void RefreshSprite()
+        {
+            if (_character == null) return;
+            if (_characterIconImg == null) _characterIconImg = GetComponent<Image>();
+            _characterIconImg.sprite = ResourcesManager.Instance.GetResourcesSprite(CustomizationSprites.KeyFor(_character, _characterCode));
         }
 
         public void SetPlayerDeadIconIsActive(bool isActive)

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FastAndFractured.Customization;
 using FastAndFractured.Progression;
 using UnityEngine;
 
@@ -25,8 +26,17 @@ namespace FastAndFractured.GameTelemetry
         }
 
         private void Awake() => _level = PlayerProgression.Level;
-        private void OnEnable() => PlayerProgression.OnChanged += OnChanged;
-        private void OnDisable() => PlayerProgression.OnChanged -= OnChanged;
+        private void OnEnable()
+        {
+            PlayerProgression.OnChanged += OnChanged;
+            PlayerCustomization.Changed += OnChanged;
+        }
+
+        private void OnDisable()
+        {
+            PlayerProgression.OnChanged -= OnChanged;
+            PlayerCustomization.Changed -= OnChanged;
+        }
 
         private void OnChanged()
         {
@@ -45,8 +55,8 @@ namespace FastAndFractured.GameTelemetry
             {
                 ["level"] = PlayerProgression.Level,
                 ["totalXp"] = PlayerProgression.TotalXp,
-                ["unlocked"] = new List<string>(PlayerProgression.UnlockedIds),
-                ["equipped"] = new List<string>(PlayerProgression.EquippedEntries),
+                ["unlocked"] = new List<string>(PlayerCustomization.Ledger.UnlockedIds),
+                ["equipped"] = PlayerCustomization.SelectedLoadouts(),
             });
         }
     }

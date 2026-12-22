@@ -35,15 +35,5 @@ namespace FastAndFractured.Multiplayer.Tests
                         missing.Add($"{key} ({language})");
             CollectionAssert.IsEmpty(missing, "Add them to Multiplayer.csv (and the Multiplayer tab of the Google sheet)");
         }
-
-        [Test]
-        public void RewardTypesAndSlots_AreTranslated()
-        {
-            LocalizationManager.Read();
-            foreach (var type in System.Enum.GetNames(typeof(Progression.RewardType)))
-                Assert.IsTrue(LocalizationManager.Dictionary["English"].ContainsKey("MP.Progress.Type." + type), type);
-            foreach (var slot in System.Enum.GetNames(typeof(Progression.AccessorySlot)))
-                Assert.IsTrue(LocalizationManager.Dictionary["English"].ContainsKey("MP.Progress.Slot." + slot), slot);
-        }
     }
 }

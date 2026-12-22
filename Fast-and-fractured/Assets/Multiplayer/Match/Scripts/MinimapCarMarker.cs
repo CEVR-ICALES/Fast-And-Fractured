@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using FastAndFractured.Customization;
 using FishNet;
 using FishNet.Connection;
 using FishNet.Object;
@@ -203,8 +204,9 @@ namespace FastAndFractured.Multiplayer
             if (code == null) code = SpawnedCode();
             if (code == null) code = SpectatedHud.CharacterCodeOf(_car, _stats);
             if (string.IsNullOrEmpty(code) || !ResourcesManager.HasInstance) return;
-            if (code == _shownCode && _icon.sprite != null) { _codeLookedUp = true; return; }
 
+            code = CustomizationSprites.KeyFor(_car.gameObject, code);
+            if (code == _shownCode && _icon.sprite != null) { _codeLookedUp = true; return; }
             Sprite sprite = ResourcesManager.Instance.GetResourcesSprite(code);
             if (sprite == null) return;
             _shownCode = code;

@@ -60,8 +60,6 @@ namespace FastAndFractured
             {
                 GameObject interactable = _shuffledActivePool[i];
                 interactable.SetActive(true);
-                if (interactable.TryGetComponent(out SkinUnlockerInteractable skinUnlocker))
-                    SkinUnlockHandler.Instance.CheckDespawnSkinInteractables();    
             }
             for (int i = numberOfItemsActiveAtSameTime; i < _shuffledActivePool.Count; i++)
             {
@@ -138,13 +136,6 @@ namespace FastAndFractured
                 }
             }
             return statsBoostInteractables;
-        }
-        #endregion
-        #region Skins
-        public void DestroySkinInteractable(GameObject skinInteractable)
-        {
-            _shuffledActivePool.Remove(skinInteractable);
-            skinInteractable.SetActive(false);
         }
         #endregion
         #endregion

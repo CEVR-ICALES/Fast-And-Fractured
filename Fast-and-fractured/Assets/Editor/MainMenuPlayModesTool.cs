@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Enums;
+using FastAndFractured.Customization;
 using FastAndFractured.Progression;
 using TMPro;
 using UnityEditor;
@@ -15,14 +16,13 @@ namespace FastAndFractured.EditorTools
 {
     /// <summary>
     /// Restructures the main menu scene into Play > Singleplayer / Multiplayer screens and adds the progression and
-    /// accessories screens. Every change is undoable, and Revert undoes them in a saved scene.
+    /// customization screens. Every change is undoable, and Revert undoes them in a saved scene.
     /// </summary>
     public static class MainMenuPlayModesTool
     {
         private const string MENU = "Tools/Fast And Fractured/Main Menu/";
         private const string PLAY_MODE_NAME = "PlayModeScreen";
         private const string PROGRESSION_NAME = "Screen_Progression";
-        private const string ACCESSORIES_NAME = "Screen_Accessories";
         private const string PROGRESS_BUTTON = "ProgressButton";
         private const string ACCESSORIES_BUTTON = "Accessories_Button";
         private const string COMING_SOON = "ComingSoon_Button";
@@ -123,10 +123,10 @@ namespace FastAndFractured.EditorTools
                 var accessories = Object.Instantiate(showdown.gameObject, layoutRoot);
                 Undo.RegisterCreatedObjectUndo(accessories, "Accessories button");
                 accessories.name = ACCESSORIES_BUTTON;
-                SetLabel(accessories.transform, "Accessories");
+                SetLabel(accessories.transform, "Customize");
                 Silence(accessories.GetComponent<Button>());
                 Object.DestroyImmediate(accessories.GetComponent<MenuTransitionButton>());
-                accessories.AddComponent<AccessoriesEntryButton>().returnTo = ScreensType.GAMEMODE_SELECTION;
+                accessories.AddComponent<CustomizationEntryButton>().returnTo = ScreensType.GAMEMODE_SELECTION;
 
                 MakeGrid(layoutRoot);
                 foreach (var label in layoutRoot.GetComponentsInChildren<TMP_Text>(true)) AutoSize(label);
@@ -156,16 +156,16 @@ namespace FastAndFractured.EditorTools
                 var accessories = Object.Instantiate(direct.gameObject, hub.transform);
                 Undo.RegisterCreatedObjectUndo(accessories, "Accessories button");
                 accessories.name = ACCESSORIES_BUTTON;
-                SetLabel(accessories.transform, "ACCESSORIES");
+                SetLabel(accessories.transform, "CUSTOMIZE");
                 rect = (RectTransform)accessories.transform;
                 rect.anchorMin = new Vector2(middle + gap, min.y);
                 rect.anchorMax = max;
-                accessories.AddComponent<AccessoriesEntryButton>().returnTo = ScreensType.MULTIPLAYER_HUB;
+                accessories.AddComponent<CustomizationEntryButton>().returnTo = ScreensType.MULTIPLAYER_HUB;
             }
 
-            // 5. The progression and accessories screens, in the hub's look.
+            // 5. The progression screen in the hub's look; customization gets its own world stage.
             CreateScreen(hub, PROGRESSION_NAME, ScreensType.PROGRESSION, typeof(ProgressionScreen));
-            CreateScreen(hub, ACCESSORIES_NAME, ScreensType.ACCESSORIES, typeof(AccessoriesScreen));
+            CustomizationStageBuilder.Build(scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             Undo.CollapseUndoOperations(group);
@@ -217,7 +217,8 @@ namespace FastAndFractured.EditorTools
                 MakeRow(layoutRoot);
             }
 
-            foreach (var type in new[] { ScreensType.PLAY_MODE_SELECTION, ScreensType.PROGRESSION, ScreensType.ACCESSORIES })
+            CustomizationStageBuilder.Remove(scene);
+            foreach (var type in new[] { ScreensType.PLAY_MODE_SELECTION, ScreensType.PROGRESSION })
             {
                 var screen = FindScreen(scene, type);
                 if (screen != null) Undo.DestroyObjectImmediate(screen.gameObject);

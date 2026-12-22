@@ -102,8 +102,7 @@ public class CarInjector : MonoBehaviour
         //TODO optimize this if posible
         var injectedCar = Instantiate(prefab, spawnPoint.transform.position, spawnPoint.transform.rotation, transform);
 
-        //skin provider
-        characterDataProvider.SetCharacterSkin(nameCode, injectedCar);
+        characterDataProvider.ApplyCustomization(nameCode, injectedCar);
 
         var controllers = GetComponentsInChildren<Controller>();
         var positionConstraints = transform.GetComponentsInChildren<IConstraint>();

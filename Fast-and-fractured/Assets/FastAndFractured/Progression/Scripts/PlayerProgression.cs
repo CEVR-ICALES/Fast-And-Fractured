@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using FastAndFractured.Customization;
 using UnityEngine;
 
 namespace FastAndFractured.Progression
 {
     /// <summary>
-    /// The local player's profile, saved in PlayerPrefs as JSON: total XP (and level), unlocked rewards and the
-    /// accessory equipped per character and slot. XP comes from multiplayer matches.
+    /// The local player's XP and level, saved in PlayerPrefs as JSON. XP comes from every match (singleplayer gives less); every level
+    /// reached grants its RewardTable entries through the customization unlock ledger.
     /// </summary>
     public static class PlayerProgression
     {
@@ -16,8 +17,6 @@ namespace FastAndFractured.Progression
         private sealed class Profile
         {
             public int totalXp;
-            public List<string> unlocked = new List<string>();
-            public List<string> equipped = new List<string>();   // "Character|Slot|rewardId"
             public string lastAwardedMatch;
         }
 
@@ -29,7 +28,7 @@ namespace FastAndFractured.Progression
             public int TotalAfter;
             public int LevelBefore;
             public int LevelAfter;
-            public List<ProgressionReward> NewRewards;
+            public List<UnlockableItem> NewRewards;
         }
 
         public static event Action OnChanged;
@@ -44,6 +43,9 @@ namespace FastAndFractured.Progression
             LastAward = null;
             OnChanged = null;
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void GrantReachedRewards() => GrantRewardsUpTo(Level);
 
         private static Profile Data
         {
@@ -71,12 +73,6 @@ namespace FastAndFractured.Progression
         public static int XpForThisLevel => ProgressionMath.XpToNextLevel(Level);
         public static bool IsMaxLevel => Level >= ProgressionMath.MAX_LEVEL;
 
-        public static bool IsUnlocked(string rewardId) => Data.unlocked.Contains(rewardId);
-
-        /// <summary>Unlocked reward ids and equipped entries ("Character|Slot|rewardId"), read-only (telemetry).</summary>
-        public static IReadOnlyList<string> UnlockedIds => Data.unlocked;
-        public static IReadOnlyList<string> EquippedEntries => Data.equipped;
-
         /// <summary>Grants a finished match's XP once and unlocks the rewards of every level reached.</summary>
         public static Award? AwardMatch(string matchKey, int xp)
         {
@@ -87,33 +83,10 @@ namespace FastAndFractured.Progression
             Data.lastAwardedMatch = matchKey;
             int after = Level;
 
-            var newRewards = new List<ProgressionReward>();
-            foreach (var reward in ProgressionRewards.Load().rewards)
-                if (reward != null && reward.level <= after && !Data.unlocked.Contains(reward.id))
-                {
-                    Data.unlocked.Add(reward.id);
-                    newRewards.Add(reward);
-                }
             Save();
+            List<UnlockableItem> newRewards = GrantRewardsUpTo(after);
             LastAward = new Award { Xp = xp, TotalBefore = totalBefore, TotalAfter = Data.totalXp, LevelBefore = before, LevelAfter = after, NewRewards = newRewards };
             return LastAward;
-        }
-
-        public static string Equipped(string character, AccessorySlot slot)
-        {
-            string prefix = $"{character}|{slot}|";
-            foreach (var entry in Data.equipped)
-                if (entry.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return entry.Substring(prefix.Length);
-            return null;
-        }
-
-        /// <summary>Equips an unlocked accessory (null to take the slot off).</summary>
-        public static void Equip(string character, AccessorySlot slot, string rewardId)
-        {
-            string prefix = $"{character}|{slot}|";
-            Data.equipped.RemoveAll(e => e.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
-            if (!string.IsNullOrEmpty(rewardId) && IsUnlocked(rewardId)) Data.equipped.Add(prefix + rewardId);
-            Save();
         }
 
         /// <summary>Editor / tests: wipe the local profile.</summary>
@@ -123,5 +96,7 @@ namespace FastAndFractured.Progression
             LastAward = null;
             Save();
         }
+
+        private static List<UnlockableItem> GrantRewardsUpTo(int level) => PlayerCustomization.Ledger.GrantAll(RewardTable.Load().UpTo(level));
     }
 }

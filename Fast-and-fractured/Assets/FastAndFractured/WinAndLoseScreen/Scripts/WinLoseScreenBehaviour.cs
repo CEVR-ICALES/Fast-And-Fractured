@@ -1,3 +1,4 @@
+using FastAndFractured.Customization;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -44,8 +45,7 @@ namespace FastAndFractured
             if (_objectToSpawn != null)
             {
                 _spawnedObject = Instantiate(_objectToSpawn, CutscenePosition, spawnPoint.transform.rotation);
-                if (_spawnedObject.TryGetComponent(out FinalAnimationSkins skins))
-                    skins.Apply(gameEndData.finalAnimationSkin);
+                PlayerCustomization.ApplyTo(_spawnedObject, LoadoutCode.Read(gameEndData.finalAnimationLoadout));
                 _playableDirector = _spawnedObject.GetComponentInChildren<PlayableDirector>();
                 _playableDirector.stopped += OnPlayableDirectorStopped;
                 replayButton.GetComponent<Button>().onClick.AddListener(() => { LoadingManager.ReplayScene();});
@@ -75,7 +75,16 @@ namespace FastAndFractured
             MenuSkipInitialCutscene.Instance.AlreadySkipped = true;
             MenuSkipInitialCutscene.Instance.skipText.SetActive(false);
             MainMenuManager.Instance.TransitionBetweenScreens(ScreensType.WIN_LOSE, 0.5f);
+            ShowXpGain();
             ResetGameEndData();
+        }
+
+        private void ShowXpGain()
+        {
+            if (gameEndData.xpAward.HasValue)
+                WinLoseXpPanel.Show(container.transform, gameEndData.xpAward.Value, killCountText.GetComponent<TextMeshProUGUI>().font);
+            else
+                WinLoseXpPanel.Hide(container.transform);
         }
         private void RestoreMenuMusic()
         {
@@ -122,12 +131,13 @@ namespace FastAndFractured
         }
         private void ResetGameEndData()
         {
+            gameEndData.xpAward = null;
             gameEndData.isWin = gameEndDataDefault.isWin;
             gameEndData.totalDamageDealt = gameEndDataDefault.totalDamageDealt;
             gameEndData.totalDamageTaken = gameEndDataDefault.totalDamageTaken;
             gameEndData.totalDistanceTraveled = gameEndDataDefault.totalDistanceTraveled;
             gameEndData.finalAnimation = gameEndDataDefault.finalAnimation;
-            gameEndData.finalAnimationSkin = gameEndDataDefault.finalAnimationSkin;
+            gameEndData.finalAnimationLoadout = gameEndDataDefault.finalAnimationLoadout;
             gameEndData.sceneBuildIndex = gameEndDataDefault.sceneBuildIndex;
             gameEndData.killCount = gameEndDataDefault.killCount;
         }

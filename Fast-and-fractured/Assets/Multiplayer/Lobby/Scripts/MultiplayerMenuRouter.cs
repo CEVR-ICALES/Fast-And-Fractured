@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Enums;
 using FastAndFractured;
+using FastAndFractured.Customization;
 using FastAndFractured.Multiplayer.Abstractions;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -107,7 +108,7 @@ namespace FastAndFractured.Multiplayer.Lobby
                     if (!string.IsNullOrEmpty(code))
                     {
                         NetworkedLobbyManager.SavePreferredCharacterCode(code);
-                        lobby.ServerSelectCharacter(code);
+                        lobby.ServerSelectCharacter(code, PlayerCustomization.LoadoutOf(code));
                     }
                 }
             }
