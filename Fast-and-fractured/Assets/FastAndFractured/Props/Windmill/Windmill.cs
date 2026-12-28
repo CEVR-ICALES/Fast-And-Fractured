@@ -11,7 +11,7 @@ namespace FastAndFractured
         [SerializeField] float speedIncreasePerSecond = 1;
         private float _currentSpeed;
         [SerializeField, Min(0f)] private float loopVolume = 0.7f;
-        private Utilities.Audio.IAudioVoice _loop;
+        //private Utilities.Audio.IAudioVoice _loop;
         [SerializeField] GameObject transformVisual;
         [SerializeField] Vector3 rotationDirection = Vector3.forward;
         private bool _isPaused = false;
@@ -24,7 +24,7 @@ namespace FastAndFractured
         void OnDisable()
         {
             PauseManager.Instance?.UnregisterPausable(this);
-            FastAndFractured.GameplayAudio.Stop(ref _loop);
+            //FastAndFractured.GameplayAudio.Stop(ref _loop);
         }
 
         private void Start()
@@ -37,7 +37,7 @@ namespace FastAndFractured
             {
                 return;
             }
-        if (_loop == null || !_loop.IsAlive) _loop = FastAndFractured.GameplayAudio.StartAttached(FastAndFractured.GameAudioCues.OtherSFXsWindmillSFX, gameObject, loopVolume);
+        //if (_loop == null || !_loop.IsAlive) _loop = FastAndFractured.GameplayAudio.StartAttached(FastAndFractured.GameAudioCues.OtherSFXsWindmillSFX, gameObject, loopVolume);
         _currentSpeed = Mathf.Min(_currentSpeed + Time.deltaTime, maxSpeed);
         transformVisual.transform.Rotate(rotationDirection, _currentSpeed,Space.Self);
         }
