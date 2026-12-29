@@ -1,12 +1,26 @@
 using UnityEngine;
 using StateMachine;
+using Utilities;
+using UnityEngine.VFX;
+using Utilities.Managers.PauseSystem;
 
 namespace FastAndFractured
 {
-    public class JosefinoUniqueAbility : BaseUniqueAbility
+    public class JosefinoUniqueAbility : BaseUniqueAbility, IPausable
     {
         [SerializeField] private float enduranceRecoveryAmount = 0f;
+        [SerializeField] private GameObject perfumeShield;
+        private VisualEffect[] _perfumeShieldVFXs;
+        private ParticleSystem[] _perfumeParticleSystems;
+        [SerializeField] private float disableShieldDelay = 1f;
+        private ITimer _disableShieldDelayTimer = null;
         private StatsController _statsController;
+
+        private const string ON_PLAY_VFX_EVENT = "OnPlay";
+        private const string ON_STOP_VFX_EVENT = "OnStop";
+        private const float PARTICLES_LIFETIME_ON_END_ABILITY = 0.05f;
+
+        private bool _isPaused = false;
 
         public override bool ActivateAbility()
         {
@@ -24,19 +38,110 @@ namespace FastAndFractured
         {
             StartCooldown();
             _statsController = GetComponent<StatsController>();
-        } 
-        
-        private void OnDestroy()
+            if (perfumeShield != null)
+            {
+                perfumeShield.SetActive(false);
+                _perfumeShieldVFXs = perfumeShield.GetComponentsInChildren<VisualEffect>();
+                _perfumeParticleSystems = perfumeShield.GetComponentsInChildren<ParticleSystem>();
+            }
+            PauseManager.Instance.RegisterPausable(this);
+        }
+
+        protected override void StartAbilityEffects()
         {
+            base.StartAbilityEffects();
+            if (_disableShieldDelayTimer != null)
+            {
+                _disableShieldDelayTimer.StopTimer();
+                _disableShieldDelayTimer = null;
+            }
+            perfumeShield.SetActive(true);
+            foreach (VisualEffect visualEffect in _perfumeShieldVFXs)
+           {
+             visualEffect.SendEvent(ON_PLAY_VFX_EVENT);
+           }
+            foreach (ParticleSystem particleSystem in _perfumeParticleSystems)
+            {
+                ParticleSystem.MainModule mainModule = particleSystem.main;
+                mainModule.loop = true;
+            }
         }
 
         private void AbilityEffect()
         {
            _statsController.RecoverEndurance(enduranceRecoveryAmount, false);
         }
+
+        protected override void EndAbilityEffects()
+        {
+            base.EndAbilityEffects();
+            foreach (VisualEffect visualEffect in _perfumeShieldVFXs)
+            {
+                visualEffect.Reinit();
+                visualEffect.SendEvent(ON_STOP_VFX_EVENT);
+            }
+
+            foreach (ParticleSystem particleSystem in _perfumeParticleSystems)
+            {
+                ParticleSystem.MainModule mainModule = particleSystem.main;
+                mainModule.loop = false;
+                ParticleSystem.Particle[] particles = new ParticleSystem.Particle[mainModule.maxParticles];
+                int aliveParticles = particleSystem.GetParticles(particles);
+                for(int i= 0; i< aliveParticles; i++)
+                {
+                    particles[i].remainingLifetime = PARTICLES_LIFETIME_ON_END_ABILITY;
+                }
+            }
+            _disableShieldDelayTimer = TimerSystem.Instance.CreateTimer(disableShieldDelay, onTimerDecreaseComplete:()=>
+            {
+              perfumeShield.SetActive(false);
+            });
+        }
         public void OnInvulnerabilityLost()
         {
             EndAbilityEffects();
+        }
+
+        public void OnPause()
+        {
+            if (isAbilityActive&&!_isPaused)
+            {
+                foreach (VisualEffect visualEffect in _perfumeShieldVFXs)
+                {
+                    visualEffect.pause = true;
+                }
+                foreach(ParticleSystem particleSystem in _perfumeParticleSystems)
+                {
+                    particleSystem.Pause();
+                }
+                _isPaused = true;
+            }
+        }
+
+        public void OnResume()
+        {
+            if (_isPaused)
+            {
+                foreach (VisualEffect visualEffect in _perfumeShieldVFXs)
+                {
+                    visualEffect.pause = false;
+                }
+                foreach (ParticleSystem particleSystem in _perfumeParticleSystems)
+                {
+                    particleSystem.Play();
+                }
+                _isPaused = false;
+            }
+        }
+
+        private void OnDisable()
+        {
+            foreach (ParticleSystem particleSystem in _perfumeParticleSystems)
+            {
+                ParticleSystem.MainModule mainModule = particleSystem.main;
+                mainModule.loop = true;
+            }
+            PauseManager.Instance?.UnregisterPausable(this);
         }
     }
 

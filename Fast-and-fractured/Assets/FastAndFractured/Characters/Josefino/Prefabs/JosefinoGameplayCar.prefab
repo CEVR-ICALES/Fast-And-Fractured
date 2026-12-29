@@ -1090,7 +1090,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1264745884832252336, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
       propertyPath: m_Name
-      value: PerfumeEffect
+      value: PerfumeShield
+      objectReference: {fileID: 0}
+    - target: {fileID: 4644051001457399876, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: SubModule.enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4644051001457399876, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: InheritVelocityModule.enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4644051001457399876, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: SubModule.subEmitters.Array.data[0].type
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4644051001457399876, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: SubModule.subEmitters.Array.data[0].properties
+      value: -1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5306,39 +5322,17 @@ MonoBehaviour:
   abilityData: {fileID: 11400000, guid: a69eccabc14010a4ea4cb7144b25495e, type: 2}
   onAbilityActivated:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1171164154379827791}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 1
-        m_CallState: 2
+      m_Calls: []
   onAbilityEnded:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1171164154379827791}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   onCooldownUpdate:
     m_PersistentCalls:
       m_Calls: []
   isAbilityActive: 0
   enduranceRecoveryAmount: 300
+  perfumeShield: {fileID: 1171164154379827791}
+  disableShieldDelay: 3
 --- !u!114 &6569174849314156201
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -258,9 +258,12 @@ namespace FastAndFractured
 
         private void KillCroquette(GameObject croquette)
         {
-            croquette.GetComponentInChildren<ParticleSystem>().Play();
-            croquette.transform.GetChild(0).gameObject.SetActive(false);
-            Destroy(croquette, croqueteDestroyTime);
+            if (croquette != null)
+            {
+                croquette.GetComponentInChildren<ParticleSystem>().Play();
+                croquette.transform.GetChild(0).gameObject.SetActive(false);
+                Destroy(croquette, croqueteDestroyTime);
+            }
         }
 
         /// <summary>

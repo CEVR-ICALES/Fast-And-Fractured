@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 657122335375128292}
   - component: {fileID: -8912761578941431011}
   m_Layer: 16
-  m_Name: ShieldProvisional
+  m_Name: PerfumeEffect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30,8 +30,7 @@ Transform:
   m_LocalScale: {x: 4.7972, y: 4.7972, z: 4.7972}
   m_ConstrainProportionsScale: 1
   m_Children:
-  - {fileID: 6183976990986324071}
-  - {fileID: 870152474785291401}
+  - {fileID: 3864689811746756031}
   - {fileID: 1180490104281208880}
   - {fileID: 6311589244494275621}
   - {fileID: 6787378858828856822}
@@ -58,6 +57,39 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1
   m_Center: {x: 0, y: 0, z: 0.02}
+--- !u!1 &2006923117660105520
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3864689811746756031}
+  m_Layer: 16
+  m_Name: Particles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3864689811746756031
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2006923117660105520}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6183976990986324071}
+  - {fileID: 870152474785291401}
+  m_Father: {fileID: 657122335375128292}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2554395124625983342
 GameObject:
   m_ObjectHideFlags: 0
@@ -100,7 +132,7 @@ VisualEffect:
   m_GameObject: {fileID: 2554395124625983342}
   m_Enabled: 1
   m_Asset: {fileID: 8926484042661614526, guid: 1c0e5ee447d0e1d4fa7f82b2a732300b, type: 3}
-  m_InitialEventName: OnEnable
+  m_InitialEventName: 
   m_InitialEventNameOverriden: 0
   m_StartSeed: 0
   m_ResetSeedOnPlay: 1
@@ -218,7 +250,7 @@ VisualEffect:
   m_GameObject: {fileID: 5087317625587615010}
   m_Enabled: 1
   m_Asset: {fileID: 8926484042661614526, guid: 1c0e5ee447d0e1d4fa7f82b2a732300b, type: 3}
-  m_InitialEventName: OnEnable
+  m_InitialEventName: 
   m_InitialEventNameOverriden: 0
   m_StartSeed: 0
   m_ResetSeedOnPlay: 1
@@ -321,11 +353,11 @@ Transform:
   m_GameObject: {fileID: 5761766903540763808}
   serializedVersion: 2
   m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: -0.18, y: -0.5419618, z: 0.02501459}
-  m_LocalScale: {x: 1.5374, y: 1.5374, z: 1.5374}
+  m_LocalPosition: {x: -0.08899794, y: 0.15400015, z: 0.02501459}
+  m_LocalScale: {x: 1.5374, y: 1.5374001, z: 1.5374001}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 657122335375128292}
+  m_Father: {fileID: 3864689811746756031}
   m_LocalEulerAnglesHint: {x: -90, y: 0, z: 0}
 --- !u!198 &5060729774628296129
 ParticleSystem:
@@ -342,15 +374,15 @@ ParticleSystem:
   ringBufferMode: 0
   ringBufferLoopRange: {x: 0, y: 1}
   emitterVelocityMode: 1
-  looping: 0
+  looping: 1
   prewarm: 0
-  playOnAwake: 0
+  playOnAwake: 1
   useUnscaledTime: 0
   autoRandomSeed: 1
   startDelay:
     serializedVersion: 2
     minMaxState: 0
-    scalar: 0
+    scalar: 0.3
     minScalar: 0
     maxCurve:
       serializedVersion: 2
@@ -410,7 +442,7 @@ ParticleSystem:
     startLifetime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 2
+      scalar: 1
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -462,9 +494,9 @@ ParticleSystem:
         m_RotationOrder: 4
     startSpeed:
       serializedVersion: 2
-      minMaxState: 0
-      scalar: 2
-      minScalar: 5
+      minMaxState: 3
+      scalar: 1
+      minScalar: 0.5
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -517,7 +549,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.10933471, g: 1, b: 0, a: 1}
+      maxColor: {r: 0.7952895, g: 1, b: 0, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -581,8 +613,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 4
-      minScalar: 4
+      scalar: 1.5
+      minScalar: 1.3
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -687,8 +719,8 @@ ParticleSystem:
     startSizeZ:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 1
-      minScalar: 1
+      scalar: 1.5
+      minScalar: 1.3
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -846,7 +878,7 @@ ParticleSystem:
     startRotation:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 1.5707963
+      scalar: 3.1415925
       minScalar: 0.34906584
       maxCurve:
         serializedVersion: 2
@@ -958,11 +990,11 @@ ParticleSystem:
   ShapeModule:
     serializedVersion: 6
     enabled: 1
-    type: 4
+    type: 0
     angle: 0
     length: 5
     boxThickness: {x: 0, y: 0, z: 0}
-    radiusThickness: 0.14
+    radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
     m_Rotation: {x: 0, y: 0, z: 0}
@@ -1045,7 +1077,7 @@ ParticleSystem:
     sphericalDirectionAmount: 0
     randomPositionAmount: 0
     radius:
-      value: 3
+      value: 1.94
       mode: 0
       spread: 0
       speed:
@@ -1163,15 +1195,15 @@ ParticleSystem:
     serializedVersion: 4
     rateOverTime:
       serializedVersion: 2
-      minMaxState: 1
-      scalar: 15
-      minScalar: 10
+      minMaxState: 3
+      scalar: 5
+      minScalar: 2
       maxCurve:
         serializedVersion: 2
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 1
+          value: 0.37142944
           inSlope: -2
           outSlope: -2
           tangentMode: 0
@@ -1180,7 +1212,7 @@ ParticleSystem:
           outWeight: 0
         - serializedVersion: 3
           time: 1
-          value: 0.9714279
+          value: 0.55714196
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -1920,12 +1952,12 @@ ParticleSystem:
           outWeight: 0
         - serializedVersion: 3
           time: 1
-          value: 1
-          inSlope: 2
-          outSlope: 2
+          value: 0
+          inSlope: 0.47592273
+          outSlope: 0.47592273
           tangentMode: 0
           weightedMode: 0
-          inWeight: 0
+          inWeight: 0.13507503
           outWeight: 0
         m_PreInfinity: 2
         m_PostInfinity: 2
@@ -5108,7 +5140,7 @@ ParticleSystemRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_RenderMode: 1
+  m_RenderMode: 0
   m_MeshDistribution: 0
   m_SortMode: 0
   m_MinParticleSize: 0
@@ -5181,7 +5213,7 @@ VisualEffect:
   m_GameObject: {fileID: 6514307934753009844}
   m_Enabled: 1
   m_Asset: {fileID: 8926484042661614526, guid: 1c0e5ee447d0e1d4fa7f82b2a732300b, type: 3}
-  m_InitialEventName: OnEnable
+  m_InitialEventName: 
   m_InitialEventNameOverriden: 0
   m_StartSeed: 0
   m_ResetSeedOnPlay: 1
@@ -5263,7 +5295,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 657122335375128292}
+    m_TransformParent: {fileID: 3864689811746756031}
     m_Modifications:
     - target: {fileID: 1040244093071636085, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5651,7 +5683,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7425284668568005822, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.103
+      value: -0.10300604
       objectReference: {fileID: 0}
     - target: {fileID: 7425284668568005822, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5659,7 +5691,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7425284668568005822, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.07
+      value: -0.070001364
       objectReference: {fileID: 0}
     - target: {fileID: 7425284668568005822, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: m_LocalRotation.w
@@ -5671,11 +5703,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7425284668568005822, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7425284668568005822, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7425284668568005822, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
