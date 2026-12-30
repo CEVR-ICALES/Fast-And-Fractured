@@ -20,7 +20,11 @@ namespace FastAndFractured
         public Vector3 randomRotation;
         private bool _isPaused = false;
         [Tooltip("Percent between 0.0 and 1.0")]
+        [Range(0f, 1f)]
         [SerializeField] private float percentDebuffSpeed = 0.5f;
+        [Tooltip("Percent between 0.0 and 1.0")]
+        [Range(0f, 1f)]
+        [SerializeField] private float percentDebuffWeight = 0.8f;
 
         public virtual void InitializeValues()
         {
@@ -93,6 +97,7 @@ namespace FastAndFractured
             {
                 StatsController stats = other.GetComponentInChildren<StatsController>();
                 stats.TemporalProductStat(Stats.MAX_SPEED, percentDebuffSpeed, effectTime);
+                stats.TemporalProductStat(Stats.WEIGHT, percentDebuffWeight, effectTime);
                 //todo efect on IA
             }
             

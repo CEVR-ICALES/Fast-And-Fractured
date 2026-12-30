@@ -58,6 +58,11 @@ MeshRenderer:
   m_ReflectionProbeUsage: 1
   m_RayTracingMode: 2
   m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 257
   m_RendererPriority: 0
   m_Materials:
@@ -79,9 +84,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1001 &132287264566967018
 PrefabInstance:
@@ -95,6 +102,10 @@ PrefabInstance:
       propertyPath: visuals
       value: 
       objectReference: {fileID: 5903983155109550092}
+    - target: {fileID: -8938601088985662934, guid: 767071d06f8f37e4da2e4d6a1f69974c, type: 3}
+      propertyPath: pooltype
+      value: 11
+      objectReference: {fileID: 0}
     - target: {fileID: -8938601088985662934, guid: 767071d06f8f37e4da2e4d6a1f69974c, type: 3}
       propertyPath: particles
       value: 
