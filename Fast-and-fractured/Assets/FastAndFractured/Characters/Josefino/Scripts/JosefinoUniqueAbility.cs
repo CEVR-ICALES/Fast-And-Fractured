@@ -8,7 +8,9 @@ namespace FastAndFractured
 {
     public class JosefinoUniqueAbility : BaseUniqueAbility, IPausable
     {
-        [SerializeField] private float enduranceRecoveryAmount = 0f;
+        [Tooltip("Endurance amount to recover based on Josefino Max Endurance")]
+        [Range(10f,100f)]
+        [SerializeField] private float enduranceRecoveryAmount = 25f;
         [SerializeField] private GameObject perfumeShield;
         private VisualEffect[] _perfumeShieldVFXs;
         private ParticleSystem[] _perfumeParticleSystems;
@@ -77,7 +79,8 @@ namespace FastAndFractured
 
         private void AbilityEffect()
         {
-           _statsController.RecoverEndurance(enduranceRecoveryAmount, false);
+            float enduranceToRecover = _statsController.MaxEndurance * (enduranceRecoveryAmount / 100);
+           _statsController.RecoverEndurance(enduranceToRecover, false);
         }
 
         protected override void EndAbilityEffects()
@@ -86,6 +89,7 @@ namespace FastAndFractured
             _endAbilityDelayTimer = TimerSystem.Instance.CreateTimer(endAbilityDelay, onTimerDecreaseComplete: () =>
             {
                 base.EndAbilityEffects();
+
             });
             foreach (VisualEffect visualEffect in _perfumeShieldVFXs)
             {
