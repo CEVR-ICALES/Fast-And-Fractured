@@ -1088,25 +1088,45 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 870152474785291401, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.152
+      objectReference: {fileID: 0}
+    - target: {fileID: 870152474785291401, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.129
+      objectReference: {fileID: 0}
     - target: {fileID: 1264745884832252336, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
       propertyPath: m_Name
       value: PerfumeShield
       objectReference: {fileID: 0}
     - target: {fileID: 4644051001457399876, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
       propertyPath: SubModule.enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4644051001457399876, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
-      propertyPath: InheritVelocityModule.enabled
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4644051001457399876, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
-      propertyPath: SubModule.subEmitters.Array.data[0].type
-      value: 2
+      propertyPath: VelocityModule.enabled
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4644051001457399876, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
-      propertyPath: SubModule.subEmitters.Array.data[0].properties
-      value: -1
+      propertyPath: EmissionModule.rateOverTime.scalar
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 5060729774628296129, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: VelocityModule.enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5060729774628296129, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: InitialModule.maxNumParticles
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 5060729774628296129, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: EmissionModule.rateOverTime.scalar
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5060729774628296129, guid: 060b1d630117a6b44abff78e0425522a, type: 3}
+      propertyPath: EmissionModule.rateOverTime.minScalar
+      value: 5
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

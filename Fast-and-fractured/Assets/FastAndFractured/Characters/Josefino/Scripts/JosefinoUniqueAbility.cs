@@ -18,7 +18,8 @@ namespace FastAndFractured
 
         private const string ON_PLAY_VFX_EVENT = "OnPlay";
         private const string ON_STOP_VFX_EVENT = "OnStop";
-        private const float PARTICLES_LIFETIME_ON_END_ABILITY = 0.05f;
+        private const float PARTICLES_LIFETIME_ON_END_ABILITY = 0.2f;
+        private const float PARTICLES_END_OF_ABILITY_EXTRA_SPEED = 1.2f;
 
         private bool _isPaused = false;
 
@@ -85,14 +86,29 @@ namespace FastAndFractured
             {
                 ParticleSystem.MainModule mainModule = particleSystem.main;
                 mainModule.loop = false;
+                
                 ParticleSystem.Particle[] particles = new ParticleSystem.Particle[mainModule.maxParticles];
                 int aliveParticles = particleSystem.GetParticles(particles);
                 for(int i= 0; i< aliveParticles; i++)
                 {
                     particles[i].remainingLifetime = PARTICLES_LIFETIME_ON_END_ABILITY;
                 }
+               particleSystem.SetParticles(particles,aliveParticles);
             }
-            _disableShieldDelayTimer = TimerSystem.Instance.CreateTimer(disableShieldDelay, onTimerDecreaseComplete:()=>
+            _disableShieldDelayTimer = TimerSystem.Instance.CreateTimer(disableShieldDelay, onTimerDecreaseUpdate:(float time)=> {
+                foreach (ParticleSystem particleSystem in _perfumeParticleSystems)
+                {
+                    ParticleSystem.MainModule mainModule = particleSystem.main;
+
+                    ParticleSystem.Particle[] particles = new ParticleSystem.Particle[mainModule.maxParticles];
+                    int aliveParticles = particleSystem.GetParticles(particles);
+                    for (int i = 0; i < aliveParticles; i++)
+                    {
+                        particles[i].velocity = particles[i].velocity.normalized * (particles[i].velocity.magnitude + PARTICLES_END_OF_ABILITY_EXTRA_SPEED);
+                    }
+                    particleSystem.SetParticles(particles, aliveParticles);
+                }
+            }, onTimerDecreaseComplete:()=>
             {
               perfumeShield.SetActive(false);
             });

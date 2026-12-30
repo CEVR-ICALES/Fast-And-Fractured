@@ -5522,6 +5522,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
+      propertyPath: SubModule.enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: startDelay.scalar
       value: 0.7
       objectReference: {fileID: 0}
@@ -5571,7 +5575,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: InheritVelocityModule.enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: InitialModule.maxNumParticles
@@ -5626,12 +5630,20 @@ PrefabInstance:
       value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
+      propertyPath: SubModule.subEmitters.Array.data[0].type
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: InheritVelocityModule.m_Curve.minMaxState
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.size
       value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
+      propertyPath: SubModule.subEmitters.Array.data[0].properties
+      value: -1
       objectReference: {fileID: 0}
     - target: {fileID: 3128442391649658995, guid: 3c10d9ceb6d67c0429116e08aaeea8e7, type: 3}
       propertyPath: SizeModule.curve.maxCurve.m_Curve.Array.data[1].time
