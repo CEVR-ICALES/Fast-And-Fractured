@@ -12,8 +12,10 @@ namespace FastAndFractured
         [SerializeField] private GameObject perfumeShield;
         private VisualEffect[] _perfumeShieldVFXs;
         private ParticleSystem[] _perfumeParticleSystems;
+        [SerializeField] private float endAbilityDelay = 0.4f;
         [SerializeField] private float disableShieldDelay = 1f;
         private ITimer _disableShieldDelayTimer = null;
+        private ITimer _endAbilityDelayTimer = null;
         private StatsController _statsController;
 
         private const string ON_PLAY_VFX_EVENT = "OnPlay";
@@ -56,6 +58,11 @@ namespace FastAndFractured
                 _disableShieldDelayTimer.StopTimer();
                 _disableShieldDelayTimer = null;
             }
+            if(_endAbilityDelayTimer != null)
+            {
+                _endAbilityDelayTimer.StopTimer();
+                _endAbilityDelayTimer = null;
+            }
             perfumeShield.SetActive(true);
             foreach (VisualEffect visualEffect in _perfumeShieldVFXs)
            {
@@ -74,8 +81,12 @@ namespace FastAndFractured
         }
 
         protected override void EndAbilityEffects()
-        {
-            base.EndAbilityEffects();
+        {            
+            //This delay is added because some explosion might destroy the shield and affect josefino after it
+            _endAbilityDelayTimer = TimerSystem.Instance.CreateTimer(endAbilityDelay, onTimerDecreaseComplete: () =>
+            {
+                base.EndAbilityEffects();
+            });
             foreach (VisualEffect visualEffect in _perfumeShieldVFXs)
             {
                 visualEffect.Reinit();
